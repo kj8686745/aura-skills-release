@@ -5,7 +5,7 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 
 # AURA 综合端业务开发
 
-当前版本：`1.6.16`（2026-11-18）。
+当前版本：`1.6.17`（2026-11-24）。
 
 ## 执行入口
 
@@ -40,14 +40,14 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 | 日期时间解析、格式化、比较、运算、时间戳或时区                                                  | [dayjs 时间处理](references/date-time-guidelines.md)                                                                                                                                                                                             |
 | 新增/改值文案或新增/替换 i18n 引用                                                              | 编码前执行[公共文案检索与验收](references/ui-data-contracts.md#新增文案的执行与验收)，将检索范围、公共 key 与复用/提取/保留依据带入自检；双语键存在或扫描零候选不能代替复用检查                                                                  |
 | 字段、筛选、表格、表单、字典或用户可见文案                                                      | [字典、i18n 与占位契约](references/ui-data-contracts.md)；涉及三字典组件 Props、选项、空值或接入时先读 [aura-ui 组件库入口](knowledge/AURA前端开发规范/aura-ui组件库/README.md)，再仅加载实际使用组件的 dict-tag.md / dict-text.md / dict-select.md |
-| 查询提交、列表/导出条件或选择器候选规模                                                         | [查询与选择器契约](references/query-select-contract.md)：查询边界格式化空条件并保留有效假值；大规模、无上限或增长型候选必须虚拟化，核对公共能力实际安装状态                                                                                      |
+| 查询提交、列表/导出条件、选择器候选规模或候选搜索与业务选值校验 | [查询与选择器契约](references/query-select-contract.md)：查询边界格式化空条件并保留有效假值；按规模虚拟化；候选搜索与选中值校验隔离，自定义选值变化后重验字段，核对公共能力实际安装状态 |
 | 消息、确认框、请求失败反馈，或覆盖层仍可见时操作成功同步背后区域                                | [消息与资源反馈](references/message-feedback-guidelines.md)，命中公共列表时再读单次静默契约；保留原分页/选择规则                                                                                                                                 |
 | 凡涉及业务表单的开发、功能修改或重构（页面、Dialog、Drawer、内嵌编辑及查询表单），以及列表 Hook | [Hooks 契约](recipes/hooks-standards.md)；表单必须接入公共 `useForm`，不能只导入或沿用旧实例调用                                                                                                                                                 |
 | 组件选型或远程组件解析与样式                                                                    | [组件选型](references/component-selection.md)、[组件复用规范](knowledge/AURA前端开发规范/组件复用与公司基础组件库规范.md)                                                                                                                        |
 | 页面布局、主题或静态资源                                                                        | [样式与资源](knowledge/AURA前端开发规范/样式布局与静态资源规范.md)；需编写 public 资源引用时可用[模板](templates/public-static-assets.md)                                                                                                                                                                               |
 | 新视觉方案、显著布局重做，或用户要求视觉设计                                                    | [视觉协作](references/frontend-design-workflow.md)，检查可用的 `frontend-design`；沿既有模式增字段、校验或局部 CRUD 不触发                                                                                                                       |
 | 路由、菜单、隐藏页                                                                              | [路由规范](knowledge/AURA前端开发规范/路由与菜单规范.md)                                                                                                                                                                                         |
-| 受限按钮/入口/操作、Tab/Drawer 权限初始化；新增正式页面或管理端菜单权限同步                     | [菜单权限与实现边界](references/admin-menu-permission-workflow.md)，新增正式页面/菜单/按钮时主动确认是否同步及是否配置远程菜单；外部写入须有授权                                                                                                 |
+| 功能新增/修改中本次授权业务范围内全部操作入口与配置项（含原有按钮），以及 Tab/Drawer 权限初始化、目录/菜单 | [菜单权限与实现边界](references/admin-menu-permission-workflow.md)，先盘点业务动作再核对前端鉴权与对应页面后台按钮配置；用户明确不做权限时按其范围例外。优先复用已认证 API 核对、补齐并回读，不以打开管理页为前置；写入沿用实际授权 |
 | remote、expose、manifest、shared、模块联邦运行时或 Vite 公共依赖预构建                         | 按[模块联邦规范](knowledge/AURA前端开发规范/模块联邦开发技术规范.md)与[组件选型](references/component-selection.md)实施。用 `aura-module-federation-check` 做改前基线和改后复检，复用已有专项检查证据                                   |
 | 2D 地图 / 视频                                                                                  | 地图先读 [FxftMap 组件接入](references/fxft-map-integration.md)，将系统配置结果用于初始化 Props，再按[地图规范](knowledge/AURA前端开发规范/2D地图开发规范.md)及可用的 `fmap-2d` 实现对应业务；视频读[视频规范](knowledge/AURA前端开发规范/视频开发规范.md)，检查并调用 `fxft-video` |
 | 选用公司组件后发现依赖缺失、不满足需求或需要安装 | [下载与权限](knowledge/AURA前端开发规范/公司组件库下载说明/README.md)，先复用满足需求的依赖；按授权补齐后继续组件导入、样式和服务绑定 |
@@ -71,6 +71,7 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 - 修改代码后按 [格式化流程](references/prettier-formatting-workflow.md) 执行项目本地 Prettier 和 `git diff --check`。
 - 功能开发或明确要求验证的整理任务，按请求范围使用 [实现清单](checklists/implementation.md)、[验证清单](checklists/validation.md) 和 [正式检查清单](knowledge/AURA前端开发规范/开发检查清单.md) 中命中的项目；完整页面开发覆盖全部适用项。
 - 功能开发的检查触发、范围和时机统一按[检查选择表](references/development-review-workflow.md#检查选择表)执行；各清单用于核对命中项，不另设重复验收节奏。
+- 功能新增/修改交付前，按[菜单权限流程](references/admin-menu-permission-workflow.md#连续执行顺序)复核本次授权业务范围内全部操作入口与配置项（含原有按钮）的前端鉴权、对应页面后台按钮配置及已授权回读结果；不以已有 `v-auth` 为检查前提。用户明确不做权限时记录其例外范围，不做相关配置或请求；实际阻断记录具体缺项。
 - 维护技能本身运行 `scripts/validate-skill.ps1`。更新 web-kit 历史入口快照时，运行 `scripts/check-web-kit-catalog.ps1 -PackagePath <快照对应版本的安装包目录>` 进行精确比对。目标项目的最低版本按本技能执行入口检查。aura-ui 资料维护按[组件资料维护](references/aura-ui-docs-maintenance.md)核对目标包 exports、组件契约、Resolver、JS/CSS 和副本一致性。技能资料维护只做技能与相关示例验证。
 - 每次调整技能版本，同步在 [CHANGELOG.md](CHANGELOG.md) 记录该版本日期、用户可见变化及必要兼容影响；同一未发布版本的补充归并原条目，不重复新建日志。安装、提交与发布事实留来源记录，不能由日志版本推断已发布；普通业务调用无需加载历史日志。
 - 功能开发或明确要求自检时，开发自检只读、整改由本技能负责；调用前确认实际加载的审查技能支持模式，精确入口与旧版能力缺口处理见[开发闭环](references/development-review-workflow.md)。不能以正式六文件流程代替自检。

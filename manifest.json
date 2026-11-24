@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "generatedAt": 1795002662,
+  "generatedAt": 1795484542,
   "repository": "kj8686745/aura-skills-release",
   "schemaVersion": 1,
   "skills": [
@@ -220,7 +220,7 @@
         "前端",
         "开发"
       ],
-      "version": "1.6.16",
+      "version": "1.6.17",
       "visibility": "public"
     },
     {
@@ -244,7 +244,7 @@
         "前端",
         "审查"
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "visibility": "public"
     },
     {

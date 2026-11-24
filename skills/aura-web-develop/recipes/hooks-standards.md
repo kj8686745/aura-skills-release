@@ -80,6 +80,7 @@ const { clearFormValidate, resetForm, validateForm } = useForm();
 字段校验与初值克隆见[公共表单契约与版本](../knowledge/AURA前端开发规范/aura-web-kit能力清单与接入规范.md#表单公共契约与版本)。使用前核对实际安装包声明、产物与运行环境。历史实现见[表单维护记录](../references/form-hook-source.json)。
 
 - 字段联动或分步校验必须使用支持版本的 `validateFormFields(formRef, props)`，复用实例的 `validateField`；业务不得直接调用实例 `validateField` 或在页面重新包装对应公共能力。需要该能力而安装包缺失时记明确缺口，按任务授权升级；不能假称已接入或返回成功。字段级校验不替代业务要求的最终整表校验。
+- 带候选搜索的自定义选值按[搜索与选中值校验隔离](../references/query-select-contract.md#候选搜索与选中值校验隔离)处理结构、用户变化后的字段重验及回填边界，不以清校验代替真实有效性判断。
 - `props` 支持 `'name'`、`['startAt', 'plannedRestoreAt']`、点路径 `'rows.0.name'` 和单字段分段路径 `[['rows', '0', 'name']]`。空路径、未挂载、缺能力、false 或异常均不放行；必须核对实际 FormItem prop、规则及挂载，不能将未注册字段的组件返回值当作已经校验的证据。
 - 新 `resetForm` 通过 VueUse `useCloned` 的手动模式和自定义结构化克隆策略隔离初值；保持模型身份，仍将原自有字段置 `undefined` 再覆盖初值。完整默认值由业务初值工厂提供，不用共享浅引用冒充独立副本；旧包不得假称已具备嵌套隔离。
 - 克隆支持的数据类型以实际策略为准：保留 `undefined`、Date、Map/Set 等结构化数据语义，要求环境支持 `structuredClone`；根层 `toRaw` 不递归解包显式嵌套 Proxy。函数、DOM、嵌套 Proxy 等不支持值在重置前失败，业务应映射为真实 DTO，不能静默浅拷贝兜底。现有其他克隆封装不在本次表单接入中顺带迁移。

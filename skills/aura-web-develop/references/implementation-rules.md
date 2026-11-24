@@ -16,6 +16,8 @@
 
 所有手写 Vue/TS/样式按[职责决策表](../knowledge/AURA前端开发规范/文件组织与职责拆分.md)选择保留、拆分和放置；规模只提示评估，少量私有 TS/SCSS 允许同级，私有 Vue 仍在 components/。局部任务只评估相关职责，纯注释不引发重构；本节保留实现契约，不要求固定生成文件或额外报告。
 
+- 文字操作按钮使用布尔 `text`，例如 `<el-button text type="primary">`、`<el-button text type="danger">`；不使用 `link` 替代文字操作按钮，不使用已弃用的 `type="text"`。这是本技能的业务样式选择，不表示 Element Plus 的布尔 `link` 已弃用。真正跳转的导航链接按链接组件语义选择，不因文字呈现改成操作按钮；配置化操作须核对最终渲染的按钮 Props。验收人工区分动作与导航，不能只按标签或正则判断。
+
 - 使用 Vue 3、TypeScript 和 `<script setup>`，具体版本以当前项目和最新版总览为准。
 - 路由页必须保持单一真实元素根节点；根元素统一使用 `class="layout-padding"`，业务区域置于 `class="layout-padding-auto layout-padding-view"`，Dialog、Drawer 等弹窗可与业务区域并列置于根节点下，以兼容框架的 Transition 和运行时指令。
 - 业务路由入口保留在业务目录的 `index.vue`。私有 Vue 放同路径 `components/`；共用组件先提升到模块，项目跨模块实际复用才放 `src/components`。
@@ -30,7 +32,7 @@
 - 普通内容区域需要滚动时必须使用 Element Plus `el-scrollbar`，不得用 `overflow: auto/scroll`、`overflow-y-auto`、`overflow-auto` 等原生 CSS/Tailwind 滚动实现；查询区、工具栏和分页置于滚动区域外。`el-table`、`el-tree`、`el-select` 等已有内置滚动能力的 Element Plus 组件优先使用其公开高度、最大高度或组件自身滚动能力，不额外套 `el-scrollbar`。
 - v-loading 覆盖的区域如果自身或实际滚动容器可能滚动，loading 期间必须锁定该滚动容器（overflow: hidden 或等效状态类），loading 结束后恢复；局部表格、树、弹窗和地图只锁定其实际覆盖区域，不得误锁整页。
 - 新建或修改普通 `el-select` 默认添加 `filterable`；仅用户明确关闭、组件不兼容或需求明确禁止搜索时例外，并说明原因。
-- `v-auth` 权限按钮、入口、脚本兜底及 Tab/Drawer 可挂载边界按[权限实现边界](admin-menu-permission-workflow.md#权限实现边界)执行；只含受限操作的容器不留空壳，保留业务条件和不受限展示。表单提交前校验，提交期间禁用，成功后再关闭和刷新。
+- 功能新增或修改时按[业务操作盘点](admin-menu-permission-workflow.md#从业务操作盘点权限)检查本次授权业务范围内全部入口与配置项，包括原有未变动按钮；核对前端鉴权及对应页面菜单下的按钮权限，不能仅扫描已有 `v-auth`。模板指令、已核实公共配置执行链与脚本保护按[权限实现边界](admin-menu-permission-workflow.md#权限实现边界)处理；只含受限操作的容器不留空壳，保留业务条件和不受限展示。用户明确本次不做权限时按其范围记录例外，不做相关配置或请求。表单提交前校验，提交期间禁用，成功后再关闭和刷新。
 - 所有业务表单必须从 `@fxft/aura-web-kit/hooks/form` 使用 `useForm`；通过 `validateForm` 校验，通过 `resetForm` 重置字段，通过 `clearFormValidate` 清理复用弹窗的历史校验状态。业务页面禁止直接调用表单实例的 `validate/resetFields/clearValidate`，也不得重复编写对应逻辑。
 - 项目接入联邦资源回调后，按使用位置采用模板静态路径、CSS `url()` 或 JS 静态导入，Vite 识别的 public 静态引用默认随 JS 模块或外链样式表定位，运行时 public 路径用 `getPublicResourceUrl`。见[静态资源规范](../knowledge/AURA前端开发规范/样式布局与静态资源规范.md#六vite-打包资源)。
 - 业务开发需要颜色时，按 `--el-*` → `--next-*` → `--fxft-*` 的顺序从现有主题变量中选用；变量含义和场景以 `knowledge/AURA前端开发规范/样式布局与静态资源规范.md` 为准。
