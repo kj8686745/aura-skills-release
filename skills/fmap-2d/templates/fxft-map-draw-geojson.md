@@ -134,4 +134,5 @@ const clearGeoJSONLayer = () => {
 - GeoJSON 渲染使用 `renderGeoJSON`。
 - 渲染前至少校验 `geojson.type`。
 - 绘制和 GeoJSON 使用不同业务图层名，避免互相覆盖。
+- 只读围栏作为点位背景时，可按[只读背景图层与点位点击](../references/map-component-guide.md#只读背景图层与点位点击)使用 `>= 1.1.5` 的 `layerOptions` 设置低层级和无命中；可编辑或需要选择的围栏保留交互，不直接复制关闭事件的背景示例。
 - 不访问 `_options`、`_drawTool`、`_geometry` 等地图或绘制工具私有字段。

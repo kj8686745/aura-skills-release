@@ -1,6 +1,6 @@
 # 管理端菜单与按钮权限流程
 
-正式业务功能新增或修改时，盘点本次授权业务范围内全部操作入口与配置项，包括原有未变动按钮，不只检查 diff 或已有 `v-auth`。把前端鉴权和对应页面菜单下的按钮权限配置纳入开发验收；目录与页面菜单有缺项时一并核对。用户已明确授权且目标环境、租户和业务范围可核实的，沿用本次授权完成配置并回读；只在授权或目标仍不明确，或出现实际命名、权限和部署取舍时集中确认缺项。远程菜单根据该入口的部署和消费方式确定。
+正式业务功能新增或修改时，盘点本次授权业务范围内全部操作入口与配置项，包括原有未变动按钮，不只检查 diff 或已有 `v-auth`。把前端鉴权和对应页面菜单下的按钮权限配置纳入开发验收；目录与页面菜单有缺项时一并核对。用户已明确授权且目标环境、租户和业务范围可核实的，沿用本次授权完成配置并回读；只在授权或目标仍不明确，或出现实际命名、权限和部署取舍时集中确认缺项。新增正式综合端页面默认按“新增联邦页面”配置对外提供的菜单；用户明确要求非联邦/只本地时按本地例外处理。编辑已有菜单保留已确认的页面模式，不因编辑动作自动将本地页面迁为联邦。
 
 ## 从业务操作盘点权限
 
@@ -47,15 +47,15 @@
 | `name`、`parentId` | 填真实名称。父级取接口读回的实际 ID；目录和菜单的父级按目标层级定位，按钮的父级使用所属页面菜单 ID。顶级目录使用项目确认的根值，核心表单默认为 `'-1'`。 |
 | `path`、`icon`、`sortOrder` | 目录和页面菜单使用真实路由和项目有效图标，按钮的 `path`、`icon` 传空字符串。排序按实际同级节点安排，`sortOrder` 传数字。 |
 | `visible`、`keepAlive`、`embedded` | 使用核心表单的 `'1'`、`'0'` 标识。`visible` 控制导航显示，`keepAlive` 仅配置页面菜单的缓存，`embedded` 仅在页面菜单需要外链内嵌时配置。目录与按钮的 `keepAlive`、`embedded` 传 `'0'`。 |
-| `param`、`component`、`componentProps` | 普通本地页面的 `path` 精确命中本地路由组件时，可用 `param: '0'`，组件字段与参数传空。显式映射组件或跨应用联邦时设置 `param: '1'`，使用 `component` 提交实际组件路径。`componentProps` 为空字符串或表单支持的 JSON 对象文本。目录和按钮的三项分别传 `'0'`、`''`、`''`。 |
+| `param`、`component`、`componentProps` | 新增联邦页面使用 `param: '1'`，`component` 填经核实的 `/remoteName/views/.../index.vue?type=moduleFederation` 完整路径。用户明确非联邦/只本地时，按实际本地路由或显式映射规则填写。编辑已有页面按已确认模式及本次明确变更核对，不自动迁移模式。`componentProps` 为空字符串或表单支持的 JSON 对象文本。目录和按钮的三项仍分别传 `'0'`、`''`、`''`。 |
 | `targetClient`、`permission` | `targetClient` 按现有客户端范围配置；沿用核心普通表单空值时传空字符串。按钮的 `permission` 使用真正接入的权限编码，目录和菜单传空字符串。 |
 
-下列数组只用于并排展示三类请求对象。每次 `POST` 提交一个对象，使用当前环境实际父级、业务路径、图标、编码和排序。
+下列数组只用于并排展示三类请求对象。每次 `POST` 提交一个对象，使用当前环境实际父级、业务路径、图标、编码和排序；`example-remote` 仅作格式示例，必须替换为当前项目真实 `remoteName` 并核实 expose。
 
 ```json
 [
   { "menuId": "", "menuType": "2", "name": "示例目录", "parentId": "上级目录ID", "path": "/example", "icon": "项目现有图标", "sortOrder": 10, "visible": "1", "keepAlive": "0", "embedded": "0", "param": "0", "component": "", "componentProps": "", "targetClient": "", "permission": "" },
-  { "menuId": "", "menuType": "0", "name": "示例列表", "parentId": "刚回读的目录ID", "path": "/example/list/index", "icon": "项目现有图标", "sortOrder": 1, "visible": "1", "keepAlive": "0", "embedded": "0", "param": "0", "component": "", "componentProps": "", "targetClient": "", "permission": "" },
+  { "menuId": "", "menuType": "0", "name": "示例列表", "parentId": "刚回读的目录ID", "path": "/example/list/index", "icon": "项目现有图标", "sortOrder": 1, "visible": "1", "keepAlive": "0", "embedded": "0", "param": "1", "component": "/example-remote/views/example/list/index.vue?type=moduleFederation", "componentProps": "", "targetClient": "", "permission": "" },
   { "menuId": "", "menuType": "1", "name": "新建示例记录", "parentId": "刚回读的页面菜单ID", "path": "", "icon": "", "sortOrder": 1, "visible": "1", "keepAlive": "0", "embedded": "0", "param": "0", "component": "", "componentProps": "", "targetClient": "", "permission": "example_record_add" }
 ]
 ```
@@ -66,7 +66,7 @@
 
 - 页面菜单：名称、路径、组件路径、权限编码、图标、排序、可见性和父菜单定位；
 - 业务操作与按钮权限：本次业务范围内全部操作及配置项、权限适用判断、真实权限编码、前端入口与执行保护位置、所属页面菜单，以及同一码的全部引用位置；未鉴权入口也须纳入；
-- 模块联邦菜单：完整 `componentPath` 与“带参”要求。
+- 新增联邦页面：核对 `param: '1'`、真实 remoteName、expose key/源文件存在证据与完整联邦 `component`；新增本地例外须有用户明确要求。编辑已有页面保留已确认模式，联邦目标仍核对上述完整字段。`path` 保留正常路由，不填联邦组件字符串。
 
 权限编码采用以下优先级：
 
@@ -101,7 +101,7 @@
 2. 先查询目标租户与目标系统的完整菜单树和目标详情，递归展开后定位真实父级，并建立权限编码索引；任何待写入编码必须先通过精确查重、唯一性与冲突检查。批量任务也必须逐项使用索引校验，不能因一次列表查询成功而跳过单项判断。
 3. 依次处理本次涉及的目录、页面菜单和按钮。缺失目标执行新增；唯一匹配且身份一致的目标沿用原 ID，只更新本次明确字段。每次创建父级后先查询真实 ID，再处理子级。
 4. 按唯一权限编码逐条写入，每次查重确认缺失后对该编码发起一次新增请求。请求超时或结果不明确时先回读完整树和详情，依据实际写入状态决定后续动作，避免直接重发新增请求。
-5. 核对 HTTP 和业务结果。写入后重新查询完整树和详情，逐项复核父级、名称、路径、组件、权限、类型、排序、显示和带参字段。以接口成功响应及复查数据为验收依据。后台账号的页面访问与按钮执行权限仍以其现有角色与授权为准。
+5. 核对 HTTP 和业务结果。写入后重新查询完整树和详情，逐项复核父级、名称、路径、组件、权限、类型、排序、显示和带参字段；新增联邦页面或编辑已确认的联邦目标时，确认 `param: '1'` 与返回 `componentPath` 的 remoteName/expose 完整一致。以接口成功响应及复查数据为验收依据。后台账号的页面访问与按钮执行权限仍以其现有角色与授权为准。
 
 ## 连续执行顺序
 
@@ -117,14 +117,20 @@
 
 授权、目标环境、租户、认证能力或必要接口契约确实缺失时，完成可独立完成的源码与只读核对，集中说明未执行的记录及具体阻断。用户明确要求先出清单或暂缓写入时，按其要求交付。
 
-## 模块联邦菜单
+## 新增联邦页面
 
 管理端写入请求通常使用 `component` 字段，菜单树可能返回为 `componentPath`；以目标管理端实际响应为准。组件路径标准如下：
 
-- 本地自定义组件：去掉 `views` 和 `.vue`，保证实际组件字段能被宿主解析器精确匹配。当前 `aura-web-kit` 路由按 `/` 开头的路径匹配，例如 `/iot/asset-change-record/index`。页面路径与组件匹配时可直接使用普通本地菜单。
+新增正式综合端页面默认按**新增联邦页面**处理，除非用户明确要求非联邦/只本地。先从 `src/config/moduleFederationBaseConfig.ts` 的 `currentRemoteConfig.remoteName` 及项目实际 expose 清单读取真实值，再填写 `param: '1'` 和完整组件路径。缺少 remoteName 或 expose 时先补证，必要的 expose 调整按已授权开发范围处理，未取得证据不得退回本地来假称配置完成。编辑已有菜单时核对其已确认模式与本次变更；只有本次明确要求转为联邦时才迁移本地配置。
+
+例如已核实 `remoteName = 'aura-iot-bus'`，且存在 `./views/iot/user-asset/index.vue` 暴露项时，组件字段填写 `/aura-iot-bus/views/iot/user-asset/index.vue?type=moduleFederation`；正常路由仍是 `/iot/user-asset/index`。此例不意味着其它项目也使用该 remoteName。
+
+- 本地自定义组件仅用于用户明确要求非联邦/只本地的目标：去掉 `views` 和 `.vue`，保证实际组件字段能被宿主解析器精确匹配。当前 `aura-web-kit` 路由按 `/` 开头的路径匹配，例如 `/iot/asset-change-record/index`；本地页面路由精确匹配时才可用 `param: '0'` 和空组件字段。
 - 远程模块联邦组件：必须使用 `/remoteName/views/.../index.vue?type=moduleFederation`，例如 `/aura-iot-bus/views/iot/asset-change-record/index.vue?type=moduleFederation`，并开启“带参”。
 
 本地路径不得写 `views/` 前缀；远程路径必须包含 `remoteName`、`views`、`.vue` 和 `?type=moduleFederation`。动态菜单只依赖运行时远程配置；不因菜单配置而新增编译期 remote。写入后从菜单树复核返回的组件路径是否符合对应模式。
+
+该新增默认不用于批量迁移已有菜单；编辑保留原业务身份、真实 ID、父级、正常路由和已有权限关系。目录、按钮不是联邦页面，仍按各自字段规则处理。新增联邦页面不等于获得 npm 发布、部署、角色授权或改写后台表单默认值的授权，管理端写入继续遵守本章的目标环境和租户流程。
 
 当用户选择不配置远程菜单时，应撤销本次业务页面为该菜单新增的远程暴露项，例如删除 `src/hooks/moduleFederation.ts` 中对应的业务 expose 配置及其菜单字段；框架标准的 runtime、i18n、Tailwind 等 expose 不得删除。若页面仍被其他远程消费者使用，则按实际依赖保留必要 expose，并在交付中说明。
 

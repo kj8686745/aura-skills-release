@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "design": {
+    "kind": "screenshot",
+    "source": "用户提供的组件设计稿",
+    "revision": "用户已认可的图版标识",
+    "scope": "组件业务区域；不包含宿主导航",
+    "frameworkMapping": "design-mapping-snapshot.md#设计映射",
+    "frameworkMappingSha256": "替换为冻结的映射及批准差异快照文件SHA256"
+  },
+  "minimumScore": 96,
+  "expectedStates": ["default"],
+  "states": [
+    {
+      "id": "default",
+      "reference": "reference.png",
+      "referenceSha256": "替换为原始参考图字节的SHA256，不能根据实际截图回填参考图",
+      "capture": {
+        "viewport": [1280, 800],
+        "deviceScaleFactor": 1,
+        "browserZoom": 1,
+        "theme": "light",
+        "fonts": ["Microsoft YaHei"],
+        "scopeCss": [0, 0, 400, 240]
+      },
+      "expectedRegions": ["business", "title"],
+      "regions": [
+        {
+          "id": "business",
+          "role": "business",
+          "kind": "layout",
+          "box": [0, 0, 400, 240],
+          "checkIds": ["business-box"]
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "critical": true,
+          "box": [80, 20, 120, 24],
+          "checkIds": ["title-text", "title-box"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "business-box",
+          "kind": "geometry",
+          "selector": ".actual-component",
+          "expected": [0, 0, 400, 240]
+        },
+        {
+          "id": "title-text",
+          "kind": "text",
+          "selector": ".actual-component .title",
+          "expected": "同一测试内容"
+        },
+        {
+          "id": "title-box",
+          "kind": "geometry",
+          "selector": ".actual-component .title",
+          "expected": [80, 20, 120, 24]
+        }
+      ],
+      "masks": []
+    }
+  ]
+}

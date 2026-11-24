@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "baselineSha256": "替换为实施前冻结设计基线文件的SHA256",
+  "states": [
+    {
+      "id": "default",
+      "actual": "actual.png",
+      "observed": "actual-observed.json",
+      "coveredRegionIds": ["business", "title"]
+    }
+  ]
+}

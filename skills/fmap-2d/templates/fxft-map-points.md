@@ -201,6 +201,12 @@ const restoreImageDeviceMarker = (
 - HTML Marker 复用原稳定 id 和原聚合图层，通过透明普通 Marker 代理参与聚合；不得另建 HTML 图层或重复点位。
 - 动态事件坐标有效时，以事件 `{ lon, lat }` 更新同一点位；不要向业务代码暴露底层坐标类型。
 - HTML `content` 优先使用可信 DOM 或静态模板，不拼接未经处理的用户输入。
+
+## 定位后打开自定义信息窗
+
+双击资产或通知定位的目标已明确时，使用 `@fxft/ui-plus >= 1.1.5` 的 `flyTo` 完成结果及 `openPointInfoWindow`，不要把业务资产 ID 直接当成其它图层的点位 ID。点位与图层必须已存在；如需从聚合展开，业务选择合法的散点缩放级别后定位，再置顶/开窗。
+
+完整最小调用及自定义关闭约定见[按 ID 开窗与点位置顶](../references/map-component-guide.md#按-id-开窗与点位置顶)。保留原点位 ID 和图层，使用 `bringPointToFront` 调整图片/HTML 的共同层级，不通过删除重加或另建 HTML 点位模拟置顶。是否只显示同坐标最上层标签由业务制定，不应删除其余资产或破坏原重叠选择。
 - 维护 `id → 数据快照` 做增量同步：新增点只追加、删除点只调用 `clearPointById`、变化点只更新同 id；不要每次刷新全量 `clear: true`。
 - 地图加载完成和初始接口返回必须调用同一个幂等同步入口，避免同一批点以 `clear: false` 追加两次。
 - `maxClusterRadius` 是像素语义，实际公里数会随 zoom 变化。

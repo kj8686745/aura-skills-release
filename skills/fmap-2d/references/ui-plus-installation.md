@@ -25,6 +25,8 @@
 
 使用 HTML Marker 参与原聚合、PNG/HTML Marker 动态切换、同点位坐标更新或聚合文字水平/垂直对齐时，要求 `@fxft/ui-plus >= 1.0.37`。对应公开 API 为 `updatePointMarker`，聚合文字配置为 `clusterTextAlign`、`clusterTextVerticalAlign`、`clusterTextDx`、`clusterTextDy`。
 
+按稳定点位 ID 打开/关闭信息窗、将原点位置顶、等待 `flyTo` 的完成结果，或通过 `renderGeoJSON` 的 `layerOptions` 设置背景图层层级与命中时，要求 `@fxft/ui-plus >= 1.1.5`。对应公开 API 与时序见[组件指南](map-component-guide.md#按-id-开窗与点位置顶)，只读背景图层见[绘制与 GeoJSON](map-component-guide.md#绘制与-geojson)。`1.1.5` 已于 2026-11-24 发布至公司私服并回查 `dist-tags.latest`；实际项目仍须核对声明、锁定与安装的精确版本，不以技能版本代替依赖验证。
+
 ## 安装命令
 
 根据目标项目已有包管理器选择一个命令，不要混用。

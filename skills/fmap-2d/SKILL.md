@@ -2,7 +2,7 @@
 name: fmap-2d
 description: 公司 2D 地图业务开发规范技能，指导 Agent 在 Vue 3 + Vite 项目中接入 @fxft/ui-plus，并使用 FxftMap 完成地图页面、点位聚合、轨迹回放、热力图、绘制和 GeoJSON 渲染。
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   type: project-development-standard
   project: fmap-2d
   stack: Vue 3 / Vite / TypeScript / @fxft/ui-plus / FxftMap
@@ -30,7 +30,7 @@ metadata:
 | 安装、版本或 Resolver | [安装规则](references/ui-plus-installation.md)、[接入步骤](recipes/install-and-resolver.md) |
 | 地图业务实现或修改 | [业务规则](references/map-business-rules.md) 中对应场景章节 |
 | 新建地图基础页面 | [基础模板](templates/fxft-map-basic-page.md) |
-| 点位、聚合、HTML Marker | [点位模板](templates/fxft-map-points.md)、[数据归一化](recipes/map-data-normalization.md) |
+| 点位、聚合、HTML Marker、按 ID 开窗或置顶 | [点位模板](templates/fxft-map-points.md)、[组件指南](references/map-component-guide.md#按-id-开窗与点位置顶)、[数据归一化](recipes/map-data-normalization.md) |
 | 地图选点 | [组件指南](references/map-component-guide.md)“地图选点”、[数据归一化](recipes/map-data-normalization.md) |
 | 轨迹 / 热力图 | [轨迹模板](templates/fxft-map-track.md) / [热力模板](templates/fxft-map-heat.md)、[数据归一化](recipes/map-data-normalization.md) |
 | 绘制、动态样式、GeoJSON | [绘制模板](templates/fxft-map-draw-geojson.md) |

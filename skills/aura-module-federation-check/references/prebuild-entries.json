@@ -1,10 +1,21 @@
 [
   {
+    "package": "@fxft/aura-web-kit",
+    "entry": "@fxft/aura-web-kit/browser/page-zoom-geometry",
+    "usage": "staticBrowserImport",
+    "verifiedVersion": "1.13.4",
+    "evidence": "2026-11-24 本地统一几何源码候选，尚未发布：Popper Hook、表格文本裁切和 Element Plus 2.14.8 构建测量接入共用此入口；auraElementPlusZoomCompat 经 esbuild/Vite 解析当前 Kit exports 注入组件，不能从 Element Plus 依赖反向解析整个 Kit 根包。使用条件为直接导入几何能力或启用对应公共适配，插件注入随实际组件参与预构建，不要求全量 include。源码候选的最终运行与包消费状态见框架目录 .planning/2026-11-24-2026-11-24-tooltip-zoom-fix；版本号不代表同版本私服包已有此入口，不把 Node-only /vite 加入浏览器依赖。"
+  },
+  {
+    "package": "@fxft/aura-web-kit",
+    "entry": "@fxft/aura-web-kit/browser/table-text-overflow",
+    "usage": "staticBrowserImport",
+    "verifiedVersion": "1.13.4",
+    "evidence": "2026-11-24 本地源码候选，尚未发布该修复：auraElementPlusTableTooltipCompat / auraElementPlusZoomCompat 在实际 Element Plus 2.14.8 的 events-helper 中注入此纯 DOM 入口，Vite transform 与 esbuild 预构建使用同一转换。真实 EP 优化产物已包含 isTableCellTextClipped，生产样例构建通过；完整验收状态见框架目录 .planning/2026-11-24-2026-11-24-tooltip-zoom-fix。插件注入的检测实现随 Element Plus 一起优化，不要求消费项目为它另加全量 include；项目直接导入时按实际使用发现精确入口。vite 组合入口属于 Node 构建能力，不能加入浏览器预构建。此记录不表示私服同版本已具备新增入口，也不把根包 include 视为覆盖子入口。"
+  },
+  {
     "package": "@fxft/aura-ui",
-    "components": [
-      "AuraFrameworkException",
-      "aura-framework-exception"
-    ],
+    "components": ["AuraFrameworkException", "aura-framework-exception"],
     "entry": "@fxft/aura-ui/framework-exception",
     "usage": "staticBrowserImport",
     "verifiedVersion": "1.1.11",
@@ -199,6 +210,13 @@
     "components": ["useCoordinateDisplay", "CoordinateDisplay"],
     "entry": "@fxft/aura-web-kit/hooks/coordinate-display",
     "evidence": "2026-11-10 本地1.11.0候选包新增公开入口；exports/types及独立包消费已通过，IoT实际引用后由auraAutoOptimizeDeps收集，dev _metadata.optimized包含该精确入口和utils/coordinate，且未带入Node入口。尚未取得稳定冷启动首次菜单往返的full-reload证据，不据此宣称冷启动验收通过。"
+  },
+  {
+    "package": "@fxft/aura-web-kit",
+    "entry": "@fxft/aura-web-kit/theme-core/hooks/usePageZoomPopperHost",
+    "usage": "staticBrowserImport",
+    "verifiedVersion": "1.13.2",
+    "evidence": "2026-11-23 本地未发布 1.13.2 候选（SHA256 1043F46C...B3BBC）：新增公开 exports/types，并由 generate-optimize-deps.mjs 收录浏览器入口；Core useThemeRuntime 实际静态导入。kit 61 文件/618 用例、包边界与独立消费通过，Core 通过本地 tgz file 依赖完成无 hook alias 的构建与 MF 声明生成；5174 消费 4274 preview，在 90%/100%/110% 静态下拉实测定位通过。不能据此推断私服同版本含新入口。仅实际静态导入时由 auraAutoOptimizeDeps 自动发现，不全量预构建组件库；IoT 只消费 Core 构建 chunk，未直接导入此入口，不强加 include。Core dev 冷启动首次菜单往返仍未专门验收，不宣称无预构建重载。证据见 aura-iotbus-web/docs/development-checks/2026-11-23-global-overlay-zoom/验收记录.md。"
   },
   {
     "package": "xlsx",

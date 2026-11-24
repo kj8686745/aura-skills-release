@@ -26,6 +26,7 @@
 - [ ] 隐藏轨迹图层时不会清空轨迹、重置进度；需要暂停播放时使用 `hideTrackLayer()` 默认暂停行为或显式 `pauseTrack()`。
 - [ ] 热力点包含权重值。
 - [ ] GeoJSON 渲染前已校验结构。
+- [ ] 背景 GeoJSON 与点位叠加时已明确交互归属：仅背景用途可降低 `layerOptions.zIndex` 并关闭命中；需选中/编辑的几何保留事件，点位层层级高于背景。
 - [ ] 外部状态需要切换交互绘制样式时，未绘制图形通过 `setDrawSymbol` 更新后续样式。
 - [ ] 外部状态需要切换已有可编辑图形样式时，通过 `initDraw(geojson, { symbol })` 重新回显。
 
@@ -39,6 +40,8 @@
 - [ ] 整层显隐使用 `setPointLayerVisible`，分类显隐使用 `setPointVisible`，PNG 图标切换使用 `updatePointSymbol`，PNG/HTML 表现或坐标更新使用 `updatePointMarker`。
 - [ ] HTML Marker 复用原稳定点位和原聚合图层，没有创建第二套 HTML 点位或孤立图层。
 - [ ] HTML Marker 的业务坐标使用 `{ lon, lat }`，图片与 HTML 双向切换后 id、显隐和聚合关系保持不变。
+- [ ] 按 ID 开窗/关闭/置顶使用 `openPointInfoWindow`、`closePointInfoWindow`、`bringPointToFront`；业务标识已映射到原点位 ID，没有查私有图层或删除重加。
+- [ ] 定位后开窗先等待 `flyTo` 成功并核对当前目标；自定义外壳用 `custom: true`，内容提供自身关闭入口，未覆盖全局 SDK 样式。
 - [ ] 圆形聚合数字使用默认水平/垂直居中；不规则背景才使用 `clusterTextDx`、`clusterTextDy` 微调。
 - [ ] 业务代码没有访问 `_layer`、`_clusterLayerMap` 等地图私有字段。
 - [ ] 业务代码没有访问 `_options`、`_drawTool`、`_geometry` 等绘制实现私有字段。

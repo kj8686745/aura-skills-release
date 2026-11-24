@@ -1,0 +1,31 @@
+{
+  "screenshotSha256": "替换为当前actual.png的SHA256",
+  "url": "http://localhost:5173/实际页面",
+  "capturedAt": "实际采集时间与时区",
+  "capture": {
+    "viewport": [1280, 800],
+    "deviceScaleFactor": 1,
+    "browserZoom": 1,
+    "theme": "light",
+    "fonts": ["Microsoft YaHei"],
+    "scopeCss": [220, 100, 400, 240]
+  },
+  "entries": {
+    ".actual-component": {
+      "geometry": [220, 100, 400, 240]
+    },
+    ".actual-component .title": {
+      "text": "从实际DOM采集的内容，不复制设计期望",
+      "geometry": [300, 120, 120, 24],
+      "styles": {
+        "font-family": "从getComputedStyle采集的完整值",
+        "font-size": "16px",
+        "font-weight": "500",
+        "line-height": "24px",
+        "letter-spacing": "normal",
+        "color": "rgb(38, 50, 71)"
+      },
+      "renderedFonts": ["从实际渲染字体能力采集的字体族，缺证不填写假值"]
+    }
+  }
+}

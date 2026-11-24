@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "generatedAt": 1795489784,
+  "generatedAt": 1795511480,
   "repository": "kj8686745/aura-skills-release",
   "schemaVersion": 1,
   "skills": [
@@ -185,7 +185,7 @@
       "visibility": "public"
     },
     {
-      "description": "检查 AURA 综合端的模块联邦配置、运行时、预构建和构建产物。普通检查自动修复证据与改法明确的偏差并复检，有实际取舍时请用户决定。支持只读审计、改前基线、改后复检及对外接入说明；独立生产端、消费端仅识别类型。",
+      "description": "检查 AURA 综合端的模块联邦配置、运行时、预构建和构建产物。普通检查修复明确偏差并复检；排查页面无法访问、白屏或联邦菜单加载失败时，先用实际运行地址核实联邦配置与修复归属。支持只读审计、基线、复检及对外接入说明；独立生产端、消费端仅识别类型。",
       "name": "aura-module-federation-check",
       "path": "skills/aura-module-federation-check/SKILL.md",
       "releaseState": "ready",
@@ -193,7 +193,7 @@
         "前端",
         "审查"
       ],
-      "version": "1.1.8",
+      "version": "1.1.9",
       "visibility": "public"
     },
     {
@@ -220,7 +220,7 @@
         "前端",
         "开发"
       ],
-      "version": "1.6.18",
+      "version": "1.6.19",
       "visibility": "public"
     },
     {
@@ -251,10 +251,14 @@
       "description": "公司 2D 地图业务开发规范技能，指导 Agent 在 Vue 3 + Vite 项目中接入 @fxft/ui-plus，并使用 FxftMap 完成地图页面、点位聚合、轨迹回放、热力图、绘制和 GeoJSON 渲染。",
       "name": "fmap-2d",
       "path": "skills/fmap-2d/SKILL.md",
+      "releaseState": "ready",
       "tags": [
-        null
+        "前端",
+        "能力包",
+        "使用"
       ],
-      "version": "1.0.6"
+      "version": "1.0.7",
+      "visibility": "public"
     },
     {
       "description": "在 Vue 3 + Vite 项目中使用 @fxft/ui-plus 的 FxftWebVideo 与 FxftWebMultiVideo 实现直播、回放、点播、PTZ、分屏、拖拽、多选和通道管理。",

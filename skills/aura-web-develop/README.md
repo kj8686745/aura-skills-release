@@ -2,13 +2,14 @@
 
 AURA 模块联邦（综合端）业务开发规范技能。
 
-当前版本：`1.6.18`
+当前版本：`1.6.19`
 
 版本更新记录见[CHANGELOG.md](CHANGELOG.md)。
 
 ## 权威入口
 
 - 技能执行入口：`SKILL.md`
+- UI 设计稿实施与量化检查：[专章](references/ui-design-implementation.md)，适用截图、已认可 HTML 原型和 Figma，结合框架规则逐态验收
 - FxftMap 组件接入与初始化配置：`references/fxft-map-integration.md`；地图专项能力仍按需调用 `fmap-2d`
 - 版本标识：`VERSION`
 - 最新版正式规范：`knowledge/AURA前端开发规范/README.md`

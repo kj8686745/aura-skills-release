@@ -77,13 +77,16 @@ const onMapLoad = (mapInstance: unknown) => {
 
 | 方法 | 说明 |
 |---|---|
-| `flyTo(options)` | 地图飞行定位 |
+| `flyTo(options?)` | 地图飞行定位；`>= 1.1.5` 返回 `Promise<boolean>`，需要定位后开窗时等待成功结果 |
 | `addPoint(pointsOrPoint, options?, layerName?)` | 添加单点或多点，支持聚合与弹窗 |
 | `clearPointById(id, layerName?)` | 按 id 删除点位 |
 | `setPointLayerVisible(layerName?, visible?)` | 隐藏/显示整个普通或聚合点位图层；不清空点位和聚合索引 |
 | `setPointVisible(id, visible?, layerName?)` | 按稳定点位 id 隐藏/显示 marker；隐藏点不参与当前聚合数量 |
 | `updatePointSymbol(id, symbol, layerName?)` | 按稳定点位 id 更新 marker 图标；不移除点位、不改变聚合总数据 |
 | `updatePointMarker(id, presentation, layerName?)` | 更新稳定点位的图片/HTML 表现与坐标；支持 PNG ↔ HTML 切换并保留原聚合，要求 `@fxft/ui-plus >= 1.0.37` |
+| `openPointInfoWindow(id, options?, layerName?)` | 按原稳定点位 ID 提交开窗并返回 `boolean`；要求 `>= 1.1.5`，不代替业务定位或改变图层显隐 |
+| `closePointInfoWindow(id?, layerName?)` | 返回 `boolean`；省略 ID 时关闭该图层全部已登记点位信息窗，要求 `>= 1.1.5` |
+| `bringPointToFront(id, layerName?)` | 返回 `boolean`；将原点位的图片或 HTML 表现及聚合代理一并置顶，保留点位与聚合数据；要求 `>= 1.1.5` |
 | `playTrack(markerList, options?, layerName?)` | 创建轨迹实例 |
 | `playTrackStart()` | 开始轨迹播放 |
 | `pauseTrack()` | 暂停轨迹播放 |
@@ -235,6 +238,64 @@ const restoreImageMarker = (
 - HTML 与图片双向切换不能改变点位 id，也不能通过 `clearPointById + addPoint` 模拟更新。
 - `content` 优先传可信 DOM 或静态模板；字符串内容不得拼接未经处理的用户输入。
 - HTML 内容中的动画由浏览器 DOM/CSS 渲染，透明代理仅负责坐标、点击和聚合计算。
+
+### 按 ID 开窗与点位置顶
+
+以下能力要求 `@fxft/ui-plus >= 1.1.5`，版本核对见[安装规则](ui-plus-installation.md)。`id` 是 `addPoint` 使用的稳定点位 ID，类型为 `string | number`，不一定等于设备 ID；`layerName` 默认 `'markerLayer'`，必须与原点位图层名一致。公开入口处理图片、HTML 和透明聚合代理，业务不读取私有图层或底层实例。
+
+`openPointInfoWindow` 接收信息窗配置，例如 `content`、`custom`、`dy`、`autoPan`；省略配置时沿用该点位原有信息窗配置。它不会展开聚合、显示隐藏图层或替业务选择坐标。目标不存在、不可见或仍在聚合中时不能视为开窗成功，应保留返回结果并按实际状态处理，不用反复重试掩盖调用时序。
+
+公开类型 `FxftPointInfoWindowOptions` 的 `content` 支持字符串、`HTMLElement` 或 `(point) => string | HTMLElement`，其余地图信息窗选项按对象透传。`onClose?: ({ id: string, layerName: string }) => void` 监听真实信息窗的 `hide`，包括地图自动关闭；业务应在这里同步当前弹窗可见状态、停止仅在打开时运行的详情更新。`closePointInfoWindow` 的成功结果只表示找到登记目标并已提交关闭，不等于此前必有可见窗口；关闭整层可传 `undefined` 作为第一个参数。
+
+需求要求自定义外观时传 `custom: true`，由业务组件提供完整表面、圆角、阴影、箭头和关闭按钮；关闭按钮调用 `closePointInfoWindow`。内容优先使用可信 `HTMLElement`，业务名称用 `textContent` 写入。调用方自己的弹窗容器负责外壳 CSS 及层级，须验证信息窗高于 HTML 点位，不靠持续增大点位层级解决遮挡。是否合并 SOS、设备信息及处置入口属于业务内容编排，不由地图库创建字段或放宽权限。
+
+需要先定位再打开时，先确认地图 `load`、目标已绘制及其有效坐标，再等待 `flyTo`。`FxftMapFlyToOptions` 的 `center` 支持 `{ lon, lat }` 或 `[lon, lat]`，可省略并沿用当前中心；`zoom`、`pitch`、`bearing`、`duration` 仍为可选定位参数。成功表示已到达目标中心及传入的缩放，且连续两次检查不处于动画或交互中，不表示所有瓦片或业务详情接口已加载。新定位会令旧等待返回 `false`，动画中断、卸载或超时同样返回 `false`；等待上限可传正数 `timeoutMs`，缺省为 `max(5000, duration + 2000)` 毫秒，未传有效时长时 `duration` 按 0 计算。业务不打开旧目标，也不用固定 `setTimeout` 代替完成结果。
+
+```typescript
+const deviceMarkerLayer = "deviceMarkerLayer";
+let locateRequest = 0; // 新目标使旧定位后的开窗意图失效；卸载时也递增。
+let activePopupId: string | undefined; // 只标记当前正在展示的业务弹窗，不复制地图注册表。
+onBeforeUnmount(() => {
+  locateRequest += 1;
+  mapRef.value?.closePointInfoWindow?.(undefined, deviceMarkerLayer);
+  activePopupId = undefined;
+}); // 与页面既有 Vue 生命周期导入合并。
+
+const locateAndOpenPoint = async (
+  pointId: string,
+  coordinate: { lon: number; lat: number },
+  zoom: number,
+  content: HTMLElement
+) => {
+  const request = ++locateRequest;
+  const completed = await mapRef.value?.flyTo?.({ center: coordinate, zoom });
+  if (!completed || request !== locateRequest) return false;
+  // 若业务只保留一个同坐标标签，先将标签归属更新为该目标，再置顶整个点位。
+  mapRef.value?.bringPointToFront?.(pointId, deviceMarkerLayer);
+  const opened = mapRef.value?.openPointInfoWindow?.(
+    pointId,
+    {
+      content,
+      custom: true,
+      autoOpenOn: "manual",
+      autoPan: true,
+      onClose: ({ id }: { id: string }) => {
+        if (activePopupId !== id) return;
+        activePopupId = undefined;
+        // 同步本窗口的可见状态，并停止仅在打开期间运行的详情更新。
+      },
+    },
+    deviceMarkerLayer
+  ) ?? false;
+  if (opened) activePopupId = pointId;
+  return opened;
+};
+
+const closePointPopup = (pointId: string) =>
+  mapRef.value?.closePointInfoWindow?.(pointId, deviceMarkerLayer);
+```
+
+`zoom` 由业务的聚合配置和地图上下限决定；需要散点时应超过该图层的 `maxClusterZoom`，不要把示例值当全项目常量。`bringPointToFront` 不创建新点、不修改业务坐标，也不会决定标签归属；若同坐标只展示一个标签，业务须同步其选中/置顶目标，避免图标已置顶而标签仍属于另一资产。
 
 ### 聚合数字对齐
 
@@ -443,6 +504,31 @@ type HeatPoint = [number, number, number] | { lon: number; lat: number; value: n
 | `clear` | 渲染前是否清空 |
 | `fitView` | 是否自动定位到图形范围 |
 | `flyTo` | 是否以飞行动画定位 |
+| `layerOptions` | `>= 1.1.5` 的图层配置，支持 `zIndex?: number`、`geometryEvents?: boolean`、`hitDetect?: boolean`；对新建和复用的 GeoJSON 层均应用 |
+
+### 只读背景图层与点位点击
+
+当围栏、行政区等 GeoJSON 只作背景而不需要几何点击/选择时，可通过 `FxftGeoJSONRenderOptions.layerOptions` 降低层级并关闭命中，让上方点位保持可点击：
+
+```typescript
+mapRef.value?.renderGeoJSON?.(
+  enabledFenceGeoJSON,
+  {
+    clear: true,
+    fitView: false,
+    layerOptions: { zIndex: 10, geometryEvents: false, hitDetect: false },
+  },
+  "backgroundFenceLayer"
+);
+// 点位层创建时使用更高层级；仍复用原稳定点位和聚合配置。
+mapRef.value?.addPoint?.(
+  points,
+  { cluster: true, clear: false, zIndex: 100 },
+  "deviceMarkerLayer"
+);
+```
+
+`FxftGeoJSONLayerOptions` 的 `zIndex` 是图层级别，与 `bringPointToFront` 调整同层点位的职责不同。示例数值只是背景低于点位的相对层级，须与项目其它图层协调；`geometryEvents: false` 与 `hitDetect: false` 只适合无交互的背景。需要选中、编辑或监听围栏事件时保留交互，不套用此关闭配置。`layerOptions` 每次渲染都会作用于新建或复用的图层，不改变几何自身样式、坐标和业务数据。
 
 ### 动态绘制样式
 

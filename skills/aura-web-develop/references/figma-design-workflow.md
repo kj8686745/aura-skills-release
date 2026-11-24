@@ -4,15 +4,17 @@
 
 用户提供 Figma 链接、Figma 节点、设计稿说明，或明确要求“按 Figma 开发”时使用本流程。
 
+设计基线、框架 token 映射、参数级/图像门禁和逐态证据统一按[根据 UI 设计稿完成代码实现](ui-design-implementation.md)执行；本文件负责 Figma 读取与 AURA 区域提取。
+
 ## 读取规则
 
-- Codex 使用官方 Figma MCP：设计稿转代码优先调用 `get_design_context`，必要时调用 `get_screenshot` 核对视觉细节。
-- Claude Code 使用已配置的 Figma 插件或 Figma MCP，按同等流程读取节点上下文和截图。
+- 使用当前可用的 Figma 连接器及其适用技能读取真实设计上下文与截图；`get_design_context`、`get_screenshot` 是常见入口示例，不将某个历史工具名作为唯一可用条件。调用 `use_figma` 时须先按当次可用 `figma-use` 技能读取规则。
+- 不同宿主沿其已配置的 Figma 插件或 MCP 读取同等节点事实，不猜测接口或静默安装插件。
 - Figma URL 带 `node-id` 时，解析 `fileKey` 和 `nodeId`；`node-id=1-2` 需转换为 `1:2`。
 - Figma URL 不带 `node-id` 时，先读取 metadata 定位页面，或要求用户提供具体节点链接；禁止猜测节点。
 - Figma Make 文件按插件规则默认读取 `0:1`。
 - FigJam / Slides 只作为流程、说明或演示参考，不直接当成业务页面节点编码。
-- 插件不可用或权限不足时，明确说明原因，要求用户提供截图、导出资源或可访问节点；不得静默降级为凭印象开发。
+- 插件不可用或权限不足时，明确缺少的节点事实，可使用用户已提供的截图推进独立工作；必要时集中补充导出资源或可访问节点，不凭印象宣称已完成 Figma 参数级还原。
 
 ## AURA 业务区域提取
 

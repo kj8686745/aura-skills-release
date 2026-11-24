@@ -5,7 +5,7 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 
 # AURA 综合端业务开发
 
-当前版本：`1.6.18`（2026-11-24）。
+当前版本：`1.6.19`（2026-11-24）。
 
 ## 执行入口
 
@@ -46,6 +46,7 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 | 组件选型或远程组件解析与样式                                                                    | [组件选型](references/component-selection.md)、[组件复用规范](knowledge/AURA前端开发规范/组件复用与公司基础组件库规范.md)                                                                                                                        |
 | 页面布局、主题或静态资源                                                                        | [样式与资源](knowledge/AURA前端开发规范/样式布局与静态资源规范.md)；需编写 public 资源引用时可用[模板](templates/public-static-assets.md)                                                                                                                                                                               |
 | 新视觉方案、显著布局重做，或用户要求视觉设计                                                    | [视觉协作](references/frontend-design-workflow.md)，检查可用的 `frontend-design`；沿既有模式增字段、校验或局部 CRUD 不触发                                                                                                                       |
+| 按截图、已认可原型或 Figma 设计稿实现/修正 UI | [根据 UI 设计稿完成代码实现](references/ui-design-implementation.md)：先冻结设计与框架映射，按必要状态、关键区域及实际样式取证；量化分数与业务验收分开，不凭目测宣称 96% |
 | 路由、菜单、隐藏页                                                                              | [路由规范](knowledge/AURA前端开发规范/路由与菜单规范.md)                                                                                                                                                                                         |
 | 功能新增/修改中本次授权业务范围内全部操作入口与配置项（含原有按钮），以及 Tab/Drawer 权限初始化、目录/菜单 | [菜单权限与实现边界](references/admin-menu-permission-workflow.md)，先盘点业务动作再核对前端鉴权与对应页面后台按钮配置；用户明确不做权限时按其范围例外。优先复用已认证 API 核对、补齐并回读，不以打开管理页为前置；写入沿用实际授权 |
 | remote、expose、manifest、shared、模块联邦运行时或 Vite 公共依赖预构建                         | 按[模块联邦规范](knowledge/AURA前端开发规范/模块联邦开发技术规范.md)与[组件选型](references/component-selection.md)实施。用 `aura-module-federation-check` 做改前基线和改后复检，复用已有专项检查证据                                   |
@@ -57,6 +58,10 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 | 需要验收页面呈现、真实交互，或用户提供可访问原型 | 按[Codex 内置浏览器走查](references/codex-browser-review-workflow.md)验证受影响的页面状态；接口直测已覆盖的请求场景复用其证据。 |
 
 新增或调整 Dialog/Drawer 及详情承载时，先按[容器选型规则](knowledge/AURA前端开发规范/组件复用与公司基础组件库规范.md#dialog-与-drawer-选型)判断，再选页面模式；少量内容不能仅因是详情就用 Drawer。
+
+## 根据 UI 设计稿完成代码实现
+
+已有设计稿时按[专章流程](references/ui-design-implementation.md)实施，不擅自重新设计。保留 AURA 组件、主题、业务图标及交互契约，Figma 读取真实节点实例、变量和样式。冻结独立基线后，用[配套检查器](scripts/check-ui-design.py)核对逐态/逐区视觉一致分数至少 96、关键身份与样式全部通过；缺证、已知差异或框架冲突未处理时不宣称达标。96 是限定指标门槛，不等于自动证明“完美还原”。
 
 ## 页面模式
 
