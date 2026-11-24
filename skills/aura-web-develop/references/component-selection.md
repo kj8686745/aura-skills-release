@@ -10,6 +10,10 @@ Aura UI 目前有 **39 个公开组件**，从[组件索引](../knowledge/AURA�
 
 组件 JS 与 CSS 均按需引入：模板优先 `AuraUIResolver`，脚本组件对象使用公开子入口；公共类型可用根入口 `import type`。本技能面向的项目均已接入 Core，统一使用 `AuraUIResolver({ injectGlobal: false })` 并保留默认组件 CSS。服务通过 `@fxft/aura-ui/config` 绑定，不新增全量注册或 Aura UI 全量样式；详细边界及包产物限制见[公共接入](../knowledge/AURA前端开发规范/aura-ui能力清单与接入规范.md#按需解析)。
 
+## Dialog 与 Drawer
+
+新增或调整弹窗、抽屉及详情承载时，先按[容器选型规则](../knowledge/AURA前端开发规范/组件复用与公司基础组件库规范.md#dialog-与-drawer-选型)选择，再读取相应页面模式；用户明确要求和已确认设计按规则保留。
+
 ## 地图组件
 
 Aura 地图使用 `@fxft/ui-plus` 的 `FxftMap`，按 [FxftMap 组件接入](fxft-map-integration.md)核对 Resolver/样式、有效高度、初始化 Props 和组件 `load` 时机。中心、缩放、默认底图及底图集合来自公共 `loadMapConfig()`，专项模板中的示例值不覆盖系统配置；点位、详情地图和选点等再按可用的 `fmap-2d` 对应资料实现。

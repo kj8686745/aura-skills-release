@@ -1,0 +1,46 @@
+{
+  "skill": "aura-web-review",
+  "skillVersion": "1.0.4",
+  "updatedAt": "2026-11-24",
+  "change": "Dialog/Drawer 容器选型与开发审查闭环",
+  "sourceRepository": "ssh://gogs@git.fxft.net:2222/other/aura-code-nexus.git",
+  "sourceRoot": "AURA天玑规范体系/AURA天玑公司级框架规范/01-基础编码规范/04-前端基础编码规范",
+  "snapshotRoot": "knowledge/AURA前端开发规范",
+  "sourceCommit": null,
+  "sourceBaseCommit": "cc256d7a805bcace165eeeb3c7ed8499cfc3ed8e",
+  "sourceBinding": {
+    "status": "pending",
+    "reason": "本次前端规范修改位于已核实的 1.0.0 工作树，尚未提交；基线提交不代表本次规则已提交。"
+  },
+  "documents": [
+    {
+      "source": "10-组件复用与公共UI.md",
+      "snapshot": "组件复用与公司基础组件库规范.md",
+      "sourceSha256Lf": "88398eace0f8afc4817ac9c970e3f38cbdf3b88864ecc5626bb054f255fc1050",
+      "snapshotSha256Lf": "79f32ef7e591dd48e2f8267230b46bf1b3ece780fdcdaa48a55747fc3c1be07e",
+      "transformation": "仅同步本次容器选型正文、模式引用或检查项，保留技能其余既有差异；不宣称整份视图与源逐字一致。"
+    },
+    {
+      "source": "12-研发自检与交付.md",
+      "snapshot": "开发检查清单.md",
+      "sourceSha256Lf": "ab8a01171c94abb81cba8ba4d2fb311fd1cd4d85ff51850344b89a40cef8c7e8",
+      "snapshotSha256Lf": "4c8c4226438ef7e4bb605ff3e25050d0cf6b9446505cecea86ee604e55e3ca49",
+      "transformation": "仅同步本次容器选型正文、模式引用或检查项，保留技能其余既有差异；不宣称整份视图与源逐字一致。"
+    },
+    {
+      "source": "页面模式/弹窗表单.md",
+      "snapshot": "页面模式/弹窗表单.md",
+      "sourceSha256Lf": "4483c3c001cfb3384534cd8f8838215d7d83d17bf7e6396016d05833603bf3bc",
+      "snapshotSha256Lf": "d5e138b3a8f17057098a603106cc8ba5ff6adeb48b93cbdfc27118d471d04c1e",
+      "transformation": "仅同步本次容器选型正文、模式引用或检查项，保留技能其余既有差异；不宣称整份视图与源逐字一致。"
+    },
+    {
+      "source": "页面模式/详情页与抽屉.md",
+      "snapshot": "页面模式/详情页与抽屉.md",
+      "sourceSha256Lf": "036c56b83841bc27d9b60f179cae12fcafc0602d464f91a4afe416357f9569d7",
+      "snapshotSha256Lf": "4eed1159e905e966744e7565ebc133f6fd5b2cae6abc6216e850c447e0ee4ea9",
+      "transformation": "仅同步本次容器选型正文、模式引用或检查项，保留技能其余既有差异；不宣称整份视图与源逐字一致。"
+    }
+  ],
+  "validationScope": "结构、内部引用、当前规则段落一致性及代表性任务人工语义核对；不代表业务页面运行验收或技能已安装发布。"
+}

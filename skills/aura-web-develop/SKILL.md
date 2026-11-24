@@ -5,7 +5,7 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 
 # AURA 综合端业务开发
 
-当前版本：`1.6.17`（2026-11-24）。
+当前版本：`1.6.18`（2026-11-24）。
 
 ## 执行入口
 
@@ -55,6 +55,8 @@ description: AURA 前端项目开发与编辑的规范入口。综合端新增�
 | 新开发、修改业务、补旧代码注释或业务逻辑说明                                                    | [注释规范与三类可复制模板](references/code-comment-guidelines.md)、[开发闭环与文档交付](references/development-review-workflow.md)                                                                                                               |
 | 新开发或编辑涉及接口、列表、导入导出、连续操作或可见文案 | 按[检查选择表](references/development-review-workflow.md#检查选择表)选择接口直测、组件测试或页面走查；从[常见 Bug 自测清单](references/common-bug-self-test.md)选取受影响项。需要防抖或节流时使用 [VueUse API](references/vueuse-first-guidelines.md)。 |
 | 需要验收页面呈现、真实交互，或用户提供可访问原型 | 按[Codex 内置浏览器走查](references/codex-browser-review-workflow.md)验证受影响的页面状态；接口直测已覆盖的请求场景复用其证据。 |
+
+新增或调整 Dialog/Drawer 及详情承载时，先按[容器选型规则](knowledge/AURA前端开发规范/组件复用与公司基础组件库规范.md#dialog-与-drawer-选型)判断，再选页面模式；少量内容不能仅因是详情就用 Drawer。
 
 ## 页面模式
 
