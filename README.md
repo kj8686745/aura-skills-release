@@ -86,7 +86,7 @@ npx skills remove --all
 | aura-web-develop | 前端、开发 | 1.6.19 | 正式 | AURA 前端项目开发与编辑的规范入口。综合端新增功能、局部编辑、样式配置调整、修复及重构均须按改动执行全部适用规范并验收；框架内部修改由框架角色沿用适用条款。也支持结构咨询和纯注释整理。 |
 | aura-web-project-router | 前端、路由 | 1.0.5 | 正式 | 为已知 AURA 前端项目或身份待确认的 Vue 3 + Vite 项目分流。开发、编辑、后续小改进入开发规范流程，框架内部修改按框架职责实施。按请求范围选择审查、诊断、咨询或模块联邦与 Vite 预构建专项。 |
 | aura-web-review | 前端、审查 | 1.0.4 | 公开试用（待行为验收） | 只读审查 AURA Vue 3 + Vite + TypeScript 前端项目、模块或变更，支持结构与测试合理性只读咨询；限定变更默认单报告，全项目或正式审查保留六文件，开发闭环使用 development-self-check 轻量记录。不实施业务修复。 |
-| fmap-2d | 前端、能力包、使用 | 1.0.7 | 正式 | 公司 2D 地图业务开发规范技能，指导 Agent 在 Vue 3 + Vite 项目中接入 @fxft/ui-plus，并使用 FxftMap 完成地图页面、点位聚合、轨迹回放、热力图、绘制和 GeoJSON 渲染。 |
+| fmap-2d | 前端、能力包、使用 | 1.0.10 | 正式 | 公司 2D 地图业务开发规范技能，指导 Agent 在 Vue 3 + Vite 项目中接入 @fxft/ui-plus，并使用 FxftMap 完成地图页面、点位聚合、轨迹回放、热力图、绘制和 GeoJSON 渲染。 |
 | fxft-video |  | 2.0.6 | 正式 | 在 Vue 3 + Vite 项目中使用 @fxft/ui-plus 的 FxftWebVideo 与 FxftWebMultiVideo 实现直播、回放、点播、PTZ、分屏、拖拽、多选和通道管理。 |
 
 发布清单见 [manifest.json](./manifest.json)。内部技能只应交给已授权的内部使用者，公开安装时按 `visibility` 选择范围。
