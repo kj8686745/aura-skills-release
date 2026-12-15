@@ -24,4 +24,4 @@ Aura 地图使用 `@fxft/ui-plus` 的 `FxftMap`，按 [FxftMap 组件接入](fxf
 
 ## 模块联邦组件加载
 
-涉及 remote、expose、manifest、远程菜单、shared、运行时入口或模块联邦配置时，先检查 `aura-module-federation-check` 是否可用；缺失时提示用户安装。可用后先建立基线，由本技能完成实现后再次复检。远程页面不得依赖提供方 `main.ts` 的全局注册副作用；按需注册、组件库 Resolver 或自动导入组件由提供方优先通过编译期 Resolver 注入组件代码与 `sideEffects` 样式，宿主不得承担提供方组件库的安装和解析职责。必须从构建产物核验对应 JS import 与 CSS 依赖，并分别验证独立运行和远程加载，控制台不得出现 `Failed to resolve component`，组件容器尺寸和样式必须正常。Resolver 无法覆盖时才显式导入组件及配套样式，禁止只导入组件 JS。
+涉及 remote、expose、manifest、远程菜单、shared、运行时入口或模块联邦配置时，按[依赖流程](skill-dependency-workflow.md)确认 `aura-module-federation-check` 的可用性。可用后先建立基线，由本技能完成实现后再次复检。远程页面不得依赖提供方 `main.ts` 的全局注册副作用；按需注册、组件库 Resolver 或自动导入组件由提供方优先通过编译期 Resolver 注入组件代码与 `sideEffects` 样式，宿主不得承担提供方组件库的安装和解析职责。必须从构建产物核验对应 JS import 与 CSS 依赖，并分别验证独立运行和远程加载，控制台不得出现 `Failed to resolve component`，组件容器尺寸和样式必须正常。Resolver 无法覆盖时才显式导入组件及配套样式，禁止只导入组件 JS。

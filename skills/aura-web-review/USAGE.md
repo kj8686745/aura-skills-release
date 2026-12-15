@@ -6,11 +6,14 @@
 
 ## 按范围调用
 
-明确限定文件、diff、一次变更或局部模块时默认使用 `change-review`，交付一份变更审查报告；全项目、完整规范或明确要求正式审查时使用 `formal-review` 六文件包；开发闭环使用 `development-self-check` 轻量记录。未提供范围时按全项目正式审查。三种模式均只读，不是 PowerShell 参数。
+按[范围优先级](SKILL.md#确定范围)及[交付方式](SKILL.md#选择模式)执行。先确认本次对象，审查模式不改变授权范围。
 
-例如：`$aura-web-review 审查当前未提交的设备编辑变更及必要调用方，输出一份报告，注明版本、适用规则、问题证据和未覆盖项。`
+- `$aura-web-review 快速看看刚才的修改有没有问题。` 直接在聊天中给出问题与建议。
+- `$aura-web-review 审查设备列表当前未提交的 diff，给一份报告，不写文件。` 只在会话给出结构化结果。
+- `$aura-web-review 审查这次提交并把报告保存到 docs/reviews/。` 按指定基线和位置交一份报告。
+- `$aura-web-review 只对 src/views/device 做正式审查，生成六文件。` 仅盘点该模块。
 
-变更报告不调用 Collect/Check、不建全规则矩阵；零发现仍需说明实际覆盖和限制，不代表全项目合规。详见[变更审查](references/change-review.md)。
+需要区分当前工作区变更与指定基线到 HEAD 的提交差异时，按 [Git 范围取证](references/change-review.md#git-范围取证)读取候选。不自动推断上一提交、不把无关变更并入任务。
 
 ## 正式审查
 
@@ -27,7 +30,7 @@ Aura 身份以基础配置、expose 聚合、当前 web-kit 运行时绑定和 V
 从技能根目录运行，需要已有 PowerShell 5.1 或 7；`pwsh` 表示 PowerShell 7，5.1 用 `powershell.exe` 替换。Agent 或 IDE 不自动提供运行时，不安装任何额外工具链。
 
 ```powershell
-pwsh -NoProfile -File scripts/Review-Frontend.ps1 -Action Collect -ProjectRoot 'E:/code/frontEnd/company/实际项目' -ReviewCandidate
+pwsh -NoProfile -File scripts/Review-Frontend.ps1 -Action Collect -ProjectRoot '<项目根>' -Scope 'src/views/device'
 pwsh -NoProfile -File scripts/Review-Frontend.ps1 -Action Check -ReportDirectory '<Collect返回的reportDirectory>'
 ```
 
@@ -41,7 +44,7 @@ Collect 只有摘要和候选，Check 只有结构/ID/普通本地链接检查�
 
 ## 开发自检
 
-`aura-web-develop` 在功能开发闭环以 `mode=development-self-check` 调用，纯注释/说明整理默认不调用。明确要求验证/报告或真实项目门禁时按请求范围执行；直接使用时提供项目、业务块、需求/原型、代码基线、业务说明、必需检查和记录位置。它是技能语义模式，不是脚本参数。
+仅在显式指定 `mode=development-self-check` 或已约定使用本模式的调用中执行。普通开发自检、纯注释整理和一般验证由 Develop 自行完成。用户要求审查或项目规定审查时按指定范围选择模式；直接使用时提供项目、业务块、需求/原型、代码基线、业务说明、必需检查和记录位置。它是技能语义模式，不是脚本参数。
 
 按[开发自检](references/development-self-check.md)聚焦本批 diff 与必要上下文，复用有效资料和证据，不机械盘点 27 条 FE，不调用 Collect/Check 或生成六文件。READ-04 依真实场景与实现核验，源码字段注释单独核对；无独立新流程的局部修改复用现有说明。问题交开发技能整改；同一 Agent 执行如实标开发自检。全部适用必需项通过才返回通过，局部功能可把检查与交付合为简短开发记录，完整新功能或要求独立报告时另交报告，均标“自检通过，待人工审查”。
 

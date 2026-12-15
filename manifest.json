@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "generatedAt": 1795771893,
+  "generatedAt": 1797337790,
   "repository": "kj8686745/aura-skills-release",
   "schemaVersion": 1,
   "skills": [
@@ -212,7 +212,7 @@
       "visibility": "internal"
     },
     {
-      "description": "AURA 前端项目开发与编辑的规范入口。综合端新增功能、局部编辑、样式配置调整、修复及重构均须按改动执行全部适用规范并验收；框架内部修改由框架角色沿用适用条款。也支持结构咨询和纯注释整理。",
+      "description": "AURA 前端项目开发与编辑的规范入口，处理功能、修复、重构、样式配置及纯注释整理；按真实影响选择流程并执行命中规范和验收。支持结构咨询，框架内部修改由对应框架角色执行适用条款。",
       "name": "aura-web-develop",
       "path": "skills/aura-web-develop/SKILL.md",
       "releaseState": "ready",
@@ -220,11 +220,11 @@
         "前端",
         "开发"
       ],
-      "version": "1.6.19",
+      "version": "1.7.1",
       "visibility": "public"
     },
     {
-      "description": "为已知 AURA 前端项目或身份待确认的 Vue 3 + Vite 项目分流。开发、编辑、后续小改进入开发规范流程，框架内部修改按框架职责实施。按请求范围选择审查、诊断、咨询或模块联邦与 Vite 预构建专项。",
+      "description": "识别 AURA 前端项目并按请求分流开发、诊断、咨询、审查或联邦专项。适用于首次确认 Vue 3 + Vite 项目身份、后续编辑和多阶段任务。",
       "name": "aura-web-project-router",
       "path": "skills/aura-web-project-router/SKILL.md",
       "releaseState": "ready",
@@ -232,11 +232,11 @@
         "前端",
         "路由"
       ],
-      "version": "1.0.5",
+      "version": "1.2.0",
       "visibility": "public"
     },
     {
-      "description": "只读审查 AURA Vue 3 + Vite + TypeScript 前端项目、模块或变更，支持结构与测试合理性只读咨询；限定变更默认单报告，全项目或正式审查保留六文件，开发闭环使用 development-self-check 轻量记录。不实施业务修复。",
+      "description": "快速检查 AURA 前端代码和回归风险，只读审查变更、评估结构与测试或执行正式规范审查。普通开发自检由 Develop 完成。",
       "name": "aura-web-review",
       "path": "skills/aura-web-review/SKILL.md",
       "releaseState": "preview",
@@ -244,7 +244,7 @@
         "前端",
         "审查"
       ],
-      "version": "1.0.4",
+      "version": "1.2.0",
       "visibility": "public"
     },
     {
@@ -270,5 +270,5 @@
       "version": "2.0.6"
     }
   ],
-  "sourceCommit": ""
+  "sourceCommit": "e6bea1fe841bb29ddf140cf5fefff1b4b4252123"
 }

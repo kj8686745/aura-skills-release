@@ -4,9 +4,9 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$detector = Join-Path $PSScriptRoot 'detect-pigx-project.ps1'
+$detector = Join-Path $PSScriptRoot 'detect-aura-project.ps1'
 $powerShellExe = (Get-Process -Id $PID).Path
-$testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("aura-pigx-router-" + [guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("aura-web-router-" + [guid]::NewGuid().ToString('N'))
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
 function Write-FixtureFile {
@@ -18,13 +18,14 @@ function Write-FixtureFile {
 
 function Invoke-Detector {
   param([string]$ProjectPath, [string]$Task, [string[]]$AvailableSkills)
-  $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $detector, '-ProjectPath', $ProjectPath, '-TaskDescription', $Task, '-Json')
+  # 口语样本在独立脚本作用域调用同一入口，避免每条都启动进程。
+  # 提供可用技能列表的场景仍走真实 CLI，覆盖 5.1 空参数和逗号分隔的传参行为。
   if ($PSBoundParameters.ContainsKey('AvailableSkills')) {
-    $arguments += '-AvailableSkills'
-    # 5.1 启动子进程时丢弃空字符串；逗号经脚本拆分/Trim 后仍表示空集合。
-    $arguments += $(if ($AvailableSkills.Count) { $AvailableSkills -join ',' } else { ',' })
+    $skillArgument = if ($AvailableSkills.Count) { $AvailableSkills -join ',' } else { ',' }
+    $output = & $powerShellExe -NoProfile -ExecutionPolicy Bypass -File $detector -ProjectPath $ProjectPath -TaskDescription $Task -Json -AvailableSkills $skillArgument
+  } else {
+    $output = & $detector -ProjectPath $ProjectPath -TaskDescription $Task -Json
   }
-  $output = & $powerShellExe @arguments
   if ($LASTEXITCODE -ne 0) { throw "识别脚本退出码错误：$LASTEXITCODE" }
   return (($output -join "`n") | ConvertFrom-Json)
 }
@@ -51,16 +52,16 @@ try {
   Write-FixtureFile $integrated 'src/config/aura/federation.ts' "export * from '@fxft/aura-web-kit/federation';"
   Write-FixtureFile $integrated 'vite.config.ts' "import { federation } from '@module-federation/vite'; federation({});"
   $result = Invoke-Detector $integrated '新增订单 CRUD 页面和正式菜单按钮'
-  Assert-Equal $result.projectType 'Integrated' 'PIGX 综合端识别失败'
-  Assert-Equal $result.recommendedSkills[0] 'aura-web-develop' 'PIGX CRUD 未分流到 Web 开发技能'
+  Assert-Equal $result.projectType 'Integrated' 'AURA 综合端识别失败'
+  Assert-Equal $result.recommendedSkills[0] 'aura-web-develop' 'AURA CRUD 未分流到 Web 开发技能'
   $result = Invoke-Detector $integrated '新增正式菜单和 v-auth 按钮权限'
   Assert-Equal $result.recommendedSkills[0] 'aura-web-develop' '正式菜单/按钮未分流到 Web 开发技能'
   $result = Invoke-Detector $integrated '新增远程 manifest 配置'
   Assert-Equal @($result.recommendedSkills).Count 2 '模块联邦配置未串联双技能'
   $result = Invoke-Detector $integrated '新增地图页面，展示点位聚合、轨迹回放和热力图' @('aura-web-develop', 'fmap-2d', 'fxft-video')
-  Assert-Skills $result.recommendedSkills @('aura-web-develop', 'fmap-2d') 'PIGX 地图未分流到 Web + 地图技能'
+  Assert-Skills $result.recommendedSkills @('aura-web-develop', 'fmap-2d') 'AURA 地图未分流到 Web + 地图技能'
   $result = Invoke-Detector $integrated '接入四路监控视频，支持 PTZ 和拖拽换位' @('aura-web-develop', 'fmap-2d', 'fxft-video')
-  Assert-Skills $result.recommendedSkills @('aura-web-develop', 'fxft-video') 'PIGX 视频未分流到 Web + 视频技能'
+  Assert-Skills $result.recommendedSkills @('aura-web-develop', 'fxft-video') 'AURA 视频未分流到 Web + 视频技能'
   foreach ($request in @('新增视频页面', '接入视频')) {
     $result = Invoke-Detector $integrated $request
     Assert-Skills $result.recommendedSkills @('aura-web-develop', 'fxft-video') '常见视频开发应保留专项分流'
@@ -79,6 +80,7 @@ try {
   $result = Invoke-Detector $integrated '新增设备地图点位' @('aura-web-develop')
   Assert-Skills $result.recommendedSkills @('aura-web-develop') '地图专项缺失时应保留已安装的 Web 技能'
   Assert-Skills $result.unavailableSkills @('fmap-2d') '缺失地图技能未进入通用缺失列表'
+  if ($result.workflow -match '提示用户是否安装') { throw '仅缺少可选专项不应强制询问安装。' }
   $result = Invoke-Detector $integrated '审计模块联邦配置' @()
   Assert-Skills $result.recommendedSkills @() '检查技能缺失时不得假称已加载'
   Assert-Skills $result.unavailableSkills @('aura-module-federation-check') '缺失模块联邦检查技能未被报告'
@@ -116,6 +118,7 @@ try {
   foreach ($request in @(
       '先做模块联邦改前基线，然后调整 shared 配置',
       '先做联邦基线，再修复已确认问题',
+      '不要改业务，只修复模块联邦配置',
       '只修复模块联邦的 shared，不改其他文件',
       '只修复模块联邦的 shared 并复检，不改配置之外的文件')) {
     $result = Invoke-Detector $integrated $request
@@ -125,7 +128,6 @@ try {
   foreach ($request in @(
       '检查模块联邦配置',
       '检查模块联邦配置，范围只限 shared',
-      '排查 Vite dev 首次进入设备菜单时为什么会重载',
       '检查 Vite 组件 resolver 配置')) {
     $result = Invoke-Detector $integrated $request
     Assert-Skills $result.recommendedSkills @('aura-module-federation-check') "专项检查应由联邦技能牵引，用户请求：$request"
@@ -144,6 +146,14 @@ try {
       '仅检查模块联邦的 shared 配置',
       '检查模块联邦配置，范围仅限 shared，仅检查、不改代码',
       '排查首次打开报警菜单后刷新，只读',
+      '排查 Vite dev 首次进入设备菜单时为什么会重载',
+      '为什么首次进菜单会刷新？',
+      '排查首次进入菜单后刷新，先别改代码',
+      '检查一下模块联邦配置，先别动代码',
+      '只排查首次进菜单刷新原因，不要修',
+      '检查模块联邦配置，先不要修改业务代码',
+      '只读检查模块联邦配置，修改建议写在聊天里',
+      '先给建议，确认后再修复模块联邦',
       '做模块联邦改前基线',
       '对模块联邦改动做一次复检')) {
     $result = Invoke-Detector $integrated $request
@@ -160,18 +170,60 @@ try {
   Assert-Skills $result.recommendedSkills @() '审查技能缺失不能假称可用'
   Assert-Skills $result.unavailableSkills @('aura-web-review') '应说明缺失审查技能'
 
-  $notPigx = Join-Path $testRoot 'vue-vite'
-  Write-FixtureFile $notPigx 'package.json' '{"dependencies":{"vue":"3.5.0","vite":"6.0.0"}}'
-  Write-FixtureFile $notPigx 'vite.config.ts' 'export default {};'
-  $result = Invoke-Detector $notPigx '新增 CRUD 页面'
+  # 日常口语与混合请求分别核对只读范围和阶段顺序，避免只断言含某个技能。
+  foreach ($request in @('帮忙看一下当前 diff 有哪些问题，不要改文件', '帮我看看这段代码有没有问题', '帮忙看看这次改动', '帮我看下这个实现有没有问题', '仅审查当前 diff 里的操作列样式')) {
+    $result = Invoke-Detector $integrated $request
+    Assert-Skills $result.recommendedSkills @('aura-web-review') $request
+  }
+  $result = Invoke-Detector $integrated '只看一下这个页面要不要拆组件，不要改代码'
+  Assert-Skills $result.recommendedSkills @('aura-web-review') '组件拆分咨询'
+  if ($result.workflow -notmatch '只读结构或测试咨询') { throw '拆分咨询误入报告流程。' }
+  $result = Invoke-Detector $integrated '页面白屏，帮我查一下原因'
+  Assert-Equal $result.workflow $readOnlyReason.workflow '白屏应先只读诊断'
+  $result = Invoke-Detector $integrated '给资产列表加一个按钮，然后审查本次变更'
+  Assert-Skills $result.recommendedSkills @('aura-web-develop', 'aura-web-review') '先实施后审查'
+  $result = Invoke-Detector $integrated '先只读审查设备列表，再修复确定的问题'
+  Assert-Skills $result.recommendedSkills @('aura-web-review', 'aura-web-develop') '首阶段只读不取消已授权的第二阶段'
+  $result = Invoke-Detector $integrated '先审查设备列表，再修复确定的问题'
+  Assert-Skills $result.recommendedSkills @('aura-web-review', 'aura-web-develop') '先审查后实施'
+  foreach ($request in @('给设备列表增加导出按钮并自测', '只给现有代码补中文注释，不改逻辑', '只调整刚才的按钮间距')) {
+    $result = Invoke-Detector $integrated $request
+    Assert-Skills $result.recommendedSkills @('aura-web-develop') $request
+  }
+  $result = Invoke-Detector $integrated '修复地图轨迹回放并检查改动'
+  Assert-Skills $result.recommendedSkills @('aura-web-develop','fmap-2d') '修复后检查不自动升级为独立审查'
+  $result = Invoke-Detector $integrated '仅识别项目，不改文件'
+  if ($result.workflow -notmatch '只读') { throw '禁止修改的请求不能给出实施建议。' }
+
+  # 路由只转交原范围，不根据“审查”二字推断全项目或报告形态。
+  foreach ($request in @('快速看看刚才的改动有没有问题', '帮我审查一下代码', '限定设备模块做正式审查并生成六文件', '审查指定 diff，只在聊天回复')) {
+    $result = Invoke-Detector $integrated $request
+    Assert-Skills $result.recommendedSkills @('aura-web-review') $request
+    if ($result.workflow -match '默认全项目|默认全库|执行全库|生成六文件') { throw "路由不能代替审查入口选择范围：$request" }
+  }
+  $result = & $detector -ProjectPath $integrated -Json | ConvertFrom-Json
+  Assert-Skills $result.recommendedSkills @() '仅获取项目事实不得推荐后续操作'
+  Assert-Equal $result.matchedEvidence.Count 4 '综合端身份应保留四项证据'
+  Assert-Equal $result.matchedEvidence[0] 'currentRemoteConfig 综合端基础配置' '必须保留原中文证据标签'
+
+  $notAura = Join-Path $testRoot 'vue-vite'
+  Write-FixtureFile $notAura 'package.json' '{"dependencies":{"vue":"3.5.0","vite":"6.0.0"}}'
+  Write-FixtureFile $notAura 'vite.config.ts' 'export default {};'
+  $result = Invoke-Detector $notAura '新增 CRUD 页面'
   Assert-Equal $result.projectType 'NotPIGX' '普通 Vue/Vite 应识别为 NotPIGX'
-  Assert-Equal @($result.recommendedSkills).Count 0 '普通 Vue/Vite 不应加载 PIGX Web 技能'
-  $result = Invoke-Detector $notPigx '新增地图页面和视频监控'
-  Assert-Equal @($result.recommendedSkills).Count 0 '非 PIGX 地图/视频项目不应进入 PIGX 流程'
+  Assert-Equal @($result.recommendedSkills).Count 0 '普通 Vue/Vite 不应加载 AURA Web 技能'
+  $result = Invoke-Detector $notAura '新增地图页面和视频监控'
+  Assert-Equal @($result.recommendedSkills).Count 0 '非 AURA 地图/视频项目不应进入 AURA 流程'
 
   $incomplete = Join-Path $testRoot 'incomplete'
   Write-FixtureFile $incomplete 'package.json' $vueViteManifest
   Write-FixtureFile $incomplete 'vite.config.ts' "import { federation } from '@module-federation/vite'; federation({});"
+  # 两个文件各命中一半，不能合并算作有效的 Vite 联邦绑定。
+  Write-FixtureFile $incomplete 'vite.config.ts' 'import { federation } from "@module-federation/vite";'
+  Write-FixtureFile $incomplete 'vite.config.mjs' 'federation({});'
+  $result = Invoke-Detector $incomplete '帮忙看下这次改动'
+  Assert-Equal $result.projectType 'NotPIGX' '跨配置拼接不能命中综合端证据'
+  Write-FixtureFile $incomplete 'vite.config.ts' 'import { federation } from "@module-federation/vite"; federation({});'
   $result = Invoke-Detector $incomplete '配置模块联邦 remote'
   Assert-Equal $result.projectType 'IncompleteCandidate' '不完整候选识别失败'
   Assert-Equal @($result.recommendedSkills).Count 0 '不完整候选不应自动接管'
@@ -198,7 +250,7 @@ try {
   Write-FixtureFile $reactMf 'vite.config.ts' "import { federation } from '@module-federation/vite'; federation({});"
   $result = Invoke-Detector $reactMf '审查全项目前端规范'
   Assert-Equal $result.projectType 'NotPIGX' 'React 模块联邦不应作为 Aura 候选'
-  Assert-Skills $result.recommendedSkills @() 'React 模块联邦不应误入 PIGX Web 流程'
+  Assert-Skills $result.recommendedSkills @() 'React 模块联邦不应误入 AURA Web 流程'
   Assert-Equal @($result.matchedEvidence).Count 0 '技术栈未确认时不应读取 Aura 身份文件'
 
   # 沿用完整身份文件，验证缺失、无效或不明确的清单不能被文件证据绕过。
@@ -216,10 +268,10 @@ try {
     Assert-Skills $result.recommendedSkills @() '技术栈未确认不能自动进入审查'
   }
 
-  Write-Host '✓ PIGX 项目分流器回归测试通过。' -ForegroundColor Green
+  Write-Host '✓ AURA 项目分流器回归测试通过。' -ForegroundColor Green
 } finally {
   $resolvedTestRoot = [IO.Path]::GetFullPath($testRoot)
   $tempParent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
-  if (-not $resolvedTestRoot.StartsWith($tempParent, [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($resolvedTestRoot) -notmatch '^aura-pigx-router-[0-9a-f]{32}$') { throw '测试目录边界异常。' }
+  if (-not $resolvedTestRoot.StartsWith($tempParent, [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($resolvedTestRoot) -notmatch '^aura-web-router-[0-9a-f]{32}$') { throw '测试目录边界异常。' }
   if (Test-Path -LiteralPath $testRoot) { Remove-Item -LiteralPath $testRoot -Recurse -Force }
 }

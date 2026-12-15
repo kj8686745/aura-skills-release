@@ -1,6 +1,6 @@
 interface:
   display_name: "AURA 前端代码审查"
-  short_description: "只读审查 Aura 前端；限定变更单报告，全项目六文件，开发自检轻量记录"
-  default_prompt: "使用 $aura-web-review 只读审查指定 Aura 前端范围，限定变更交一份有版本、规则、证据和未覆盖项的报告，全项目或正式审查交六文件，开发闭环明确使用 development-self-check。"
+  short_description: "快速检查 AURA 前端问题、审查变更或执行正式规范审查，按当前任务确定范围"
+  default_prompt: "使用 $aura-web-review 检查当前 AURA 前端任务涉及的代码，列出问题位置、影响、修改建议和未覆盖项。"
 policy:
   allow_implicit_invocation: true

@@ -1,5 +1,7 @@
 # AURA 项目分流使用说明
 
+各版本变化见[更新日志](CHANGELOG.md)。
+
 ## 适用场景
 
 已确认维护 AURA 框架库时，按框架职责交接，编辑前使用 `aura-web-develop` 的适用规范。综合端业务项目的样式或按钮小改、新功能、故障排查、代码审查、结构咨询及联邦任务按当前请求分流。同一项目的后续请求可复用有效身份。
@@ -12,14 +14,18 @@
 
 代码审查和结构咨询交 `aura-web-review` 依用户范围选择交付。业务修改交 `aura-web-develop` 执行包括注释在内的开发要求，地图和视频按需组合。普通业务诊断保留只读范围。脚本推荐仅辅助判断，Agent 核对原意。
 
-检查模块联邦配置、排查公共依赖预构建或首次菜单重载时，交 `aura-module-federation-check` 核实证据，按开发规范修复已确认且方案明确的问题并复检。有实质方案取舍时请用户决策。专项审计、只读检查、只报告、先给建议、改前基线和仅复检按原范围取证。明确要求修改联邦或预构建配置时，由 Web 开发规范主导实现，联邦专项检查提供改前基线和改后复检。
+只问故障原因、只给建议、审计、基线、复检或禁止修改时，向专项技能明确传递只读限制。普通联邦配置检查沿用专项约定，在原授权内处理已确认且方案明确的问题。明确要求修改时按开发规范做改前基线、实施和复检。
 
-脚本的 `isAuditOnly` 为 `true` 表示识别到只读的联邦专项意图，技能推荐仍取决于项目身份和可用技能。普通专项检查的该字段为 `false`，由联邦技能按证据判断是否进入整改。
+`-TaskDescription` 可省略，仅确认身份。传入需求时，`isAuditOnly` 只表示识别到只读联邦专项，不是通用写入许可。`recommendedSkills` 和 `workflow` 仅作提示，按原请求逐阶段判断范围、次序和交付。对同一任务的后续消息复用有效身份，不复用上轮的修改意图。未要求独立审查时，开发自检不依赖 Review。
 
 ## 示例提示词
 
 - `识别当前项目；审查前端代码与规范并生成六文件结果包，不修改代码。`
+- `快速看看刚才的改动有没有问题。`
 - `审查这次修改的 diff。`
+- `仅对设备编辑模块正式审查，按六文件交付。`
+- `给资产列表加一个按钮，然后审查本次变更。`
+- `排查首次进入菜单后刷新，先别改代码。`
 - `只看这个按钮为什么置灰，不改代码。`
 - `修复 aura-web-kit 包内公共 Hook 的状态更新。`
 - `看下地图页面怎么拆，先给建议。`
@@ -34,8 +40,8 @@
 
 ## 识别方法与版本来源
 
-版本 1.0.5 保留既有输出字段及 Integrated/NotPIGX/IncompleteCandidate 类型，并补充技术栈识别原因。四项为 currentRemoteConfig、exposeModules、src/config/aura/federation.ts 中 @fxft/aura-web-kit/federation 当前绑定，以及同一 vite.config 文件中的 @module-federation/vite 与 federation()。
+当前版本以 [VERSION](VERSION) 为准。按[身份规则](SKILL.md#识别项目)检查技术栈和四项证据。识别逻辑由本技能的 [aura-project-identity.ps1](scripts/aura-project-identity.ps1) 维护，Review 随包保留同版副本，各自独立运行。
 
-第三项依据 `aura-module-federation-check` 的 `scripts/lib/project-type.ps1` 及随包框架规范。技术栈声明与四项识别口径参照 `aura-web-review` 的 `scripts/Review-Frontend.ps1`。检测方法随包实现，可独立安装使用。
+运行时绑定依据联邦专项的 `scripts/lib/project-type.ps1` 与随包框架规范。零命中内部统一为 `NotAura`，Router 对外保留原 `NotPIGX` 及中文标签。技术栈不明时先看 `frontendStackIssue`，此时两组证据为空。Review 仍返回原证据键名，技术栈不明则停止盘点。
 
-脚本需已有 PowerShell；中文脚本保存 UTF-8 BOM 以支持 Windows PowerShell 5.1，同时支持 PowerShell 7。执行 `scripts/test-detect-pigx-project.ps1` 做分流回归，`scripts/validate-skill.ps1` 做结构校验。
+脚本需已有 PowerShell；中文脚本保存 UTF-8 BOM 以支持 Windows PowerShell 5.1，同时支持 PowerShell 7。执行 `scripts/test-detect-aura-project.ps1` 做分流回归，`scripts/validate-skill.ps1` 做结构校验。

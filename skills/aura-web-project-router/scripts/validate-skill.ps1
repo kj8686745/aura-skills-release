@@ -1,4 +1,4 @@
-﻿# PIGX 项目分流技能结构与脚本校验
+﻿# AURA 项目分流技能结构与脚本校验
 
 [CmdletBinding()]
 param([string]$SkillPath = (Join-Path $PSScriptRoot '..'))
@@ -6,7 +6,7 @@ param([string]$SkillPath = (Join-Path $PSScriptRoot '..'))
 $ErrorActionPreference = 'Stop'
 $errors = [System.Collections.Generic.List[string]]::new()
 $root = (Resolve-Path -LiteralPath $SkillPath).Path
-$required = @('VERSION', 'SKILL.md', 'USAGE.md', 'agents/openai.yaml', 'scripts/detect-pigx-project.ps1', 'scripts/test-detect-pigx-project.ps1')
+$required = @('VERSION', 'SKILL.md', 'USAGE.md', 'CHANGELOG.md', 'agents/openai.yaml', 'scripts/aura-project-identity.ps1', 'scripts/detect-aura-project.ps1', 'scripts/test-detect-aura-project.ps1')
 foreach ($relativePath in $required) {
   if (-not (Test-Path -LiteralPath (Join-Path $root $relativePath) -PathType Leaf)) { [void]$errors.Add("缺少必要文件：$relativePath") }
 }

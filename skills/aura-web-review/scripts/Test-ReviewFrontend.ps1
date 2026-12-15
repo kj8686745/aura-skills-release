@@ -44,6 +44,9 @@ try {
 	Assert-Rejected { & $runner -Action Collect -ProjectRoot $project -OutputDirectory (Join-Path $project 'out') } '必须拒绝项目内输出'
 	Assert-Rejected { & $runner -Action Collect -ProjectRoot $project -OutputDirectory (Join-Path $temp 'bad') -Scope '../inventory' } '必须拒绝范围越界'
 	Assert-Rejected { & $runner -Action Collect -ProjectRoot $project -OutputDirectory (Join-Path $temp 'nonfrontend') -Scope 'server' } '必须拒绝非前端实现范围'
+	$emptyOut = Join-Path $temp 'empty-scope'
+	Assert-Rejected { & $runner -Action Collect -ProjectRoot $project -OutputDirectory $emptyOut -Scope @() } '空范围不能回退为全项目'
+	Assert-True (-not (Test-Path -LiteralPath $emptyOut)) '空范围不能写入结果包'
 	$unsupported = Join-Path $temp 'unsupported'
 	Write-TestFile (Join-Path $unsupported 'package.json') '{"name":"fixture-service","dependencies":{"express":"^5.0.0"}}'
 	Assert-Rejected { & $runner -Action Collect -ProjectRoot $unsupported -OutputDirectory (Join-Path $temp 'unsupported-out') } '非 Vue3/Vite 项目必须拒绝'
@@ -53,6 +56,8 @@ try {
 	$ordinary = & $runner -Action Collect -ProjectRoot $unsupported -OutputDirectory (Join-Path $temp 'ordinary-out')
 	Assert-True ($ordinary.projectType -eq 'NotAura' -and -not $ordinary.inventoryCreated -and -not (Test-Path -LiteralPath (Join-Path $temp 'ordinary-out'))) '普通 Vue/Vite 项目不得套用 Aura 盘点'
 	Write-TestFile (Join-Path $unsupported 'vite.config.ts') 'import { federation } from "@module-federation/vite"; federation({});'
+	$pluginOnly = & $runner -Action Collect -ProjectRoot $unsupported -ReviewCandidate -OutputDirectory (Join-Path $temp 'plugin-only')
+	Assert-True ($pluginOnly.projectType -eq 'IncompleteCandidate' -and -not $pluginOnly.inventoryCreated) '仅有联邦插件不能以候选模式盘点'
 	Write-TestFile (Join-Path $unsupported 'src/config/moduleFederationBaseConfig.ts') 'export const currentRemoteConfig = {};'
 	Write-TestFile (Join-Path $unsupported 'src/hooks/moduleFederation.ts') 'export const exposeModules = {};'
 	$candidate = & $runner -Action Collect -ProjectRoot $unsupported -OutputDirectory (Join-Path $temp 'candidate-out')
@@ -72,9 +77,9 @@ try {
 	$defaultData = Get-Content -LiteralPath $defaultSecond.output -Raw -Encoding UTF8 | ConvertFrom-Json
 	Assert-True ($defaultData.reportDirectory -eq $defaultSecond.reportDirectory -and $defaultData.assets.Count -eq 6 -and $defaultData.candidates.Count -eq 2) '默认输出应返回包路径且不扫描已有包'
 	$limited = Join-Path $temp 'limited'
-	$null = & $runner -Action Collect -ProjectRoot $project -OutputDirectory $limited -Scope 'src/page.vue'
-	$limitedData = Get-Content -LiteralPath (Join-Path $limited 'inventory.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-	Assert-True ($limitedData.scopeKind -eq 'limited' -and $limitedData.assets.Count -eq 1) '限定范围必须保留范围标记'
+	$limitedResult = & $runner -Action Collect -ProjectRoot $project -OutputDirectory $limited -Scope 'src/page.vue'
+	$limitedData = Get-Content -LiteralPath $limitedResult.output -Raw -Encoding UTF8 | ConvertFrom-Json
+	Assert-True ($limitedData.scopeKind -eq 'limited' -and $limitedData.assets.Count -eq 1 -and $limitedData.assets[0].file -eq 'src/page.vue') '限定正式审查只能盘点指定对象'
 	Write-TestFile (Join-Path $project 'src/new.ts') 'export const added = true;'
 	$next = Join-Path $temp 'next'
 	$null = & $runner -Action Collect -ProjectRoot $project -OutputDirectory $next

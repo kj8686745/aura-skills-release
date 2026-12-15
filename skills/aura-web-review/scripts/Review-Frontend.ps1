@@ -46,46 +46,28 @@ function Get-Hash([byte[]]$Bytes) {
 	finally { $sha.Dispose() }
 }
 
-function Test-IdentityFile([string]$Root, [string]$Relative, [string[]]$Patterns) {
-	$file = Get-LocalPath $Root $Relative
-	if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
-	if ((Get-Item -LiteralPath $file).Length -gt 2000000) { return $false }
-	try { $source = [IO.File]::ReadAllText($file) }
-	catch { return $false }
-	foreach ($pattern in $Patterns) { if ($source -notmatch $pattern) { return $false } }
-	return $true
-}
-
 if ($Action -eq 'Collect') {
+	# 明确选择的空集不能退化为默认全项目，也不能创建空结果包。
+	if ($PSBoundParameters.ContainsKey('Scope') -and (-not $Scope -or $Scope.Count -eq 0)) {
+		throw '指定范围为空，未开始盘点。'
+	}
 	$root = (Get-SafePath $ProjectRoot).TrimEnd('\', '/')
 	if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw '项目目录不存在。' }
-	$manifest = Get-LocalPath $root 'package.json'
-	if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw '缺少前端 package.json；未开始盘点。' }
-	try { $package = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json }
-	catch { throw '无法解析前端 package.json；未开始盘点。' }
-	$dependencies = @{}
-	foreach ($section in @('dependencies', 'devDependencies')) {
-		$property = $package.PSObject.Properties[$section]
-		if ($null -ne $property -and $null -ne $property.Value) {
-			foreach ($dependency in $property.Value.PSObject.Properties) { $dependencies[$dependency.Name] = [string]$dependency.Value }
-		}
+	. (Join-Path $PSScriptRoot 'aura-project-identity.ps1')
+	# 盘点前仍逐文件校验路径及祖先，保留审查侧的大小和读取限制。
+	$identity = Get-AuraProjectIdentity -Manifest (Get-LocalPath $root 'package.json') -ReadEvidence {
+		param($relative)
+		$file = Get-LocalPath $root $relative
+		if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
+		if ((Get-Item -LiteralPath $file).Length -gt 2000000) { return }
+		try { [IO.File]::ReadAllText($file) }
+		catch { return }
 	}
-	if (-not $dependencies.ContainsKey('vue') -or $dependencies.vue -notmatch '^[\^~= ]*3(?:\.|$)' -or -not $dependencies.ContainsKey('vite') -or [string]::IsNullOrWhiteSpace($dependencies.vite)) { throw '仅支持可确认的 Vue 3 + Vite 前端项目；当前依赖声明不符合或版本无法确认，未开始盘点。' }
-	# 四项证据只用于识别，不代替源码语义审查；当前绑定不要求恢复旧运行时副本。
-	$identity = [ordered]@{
-		currentRemoteConfig = Test-IdentityFile $root 'src/config/moduleFederationBaseConfig.ts' @('\bcurrentRemoteConfig\b')
-		exposeModules = Test-IdentityFile $root 'src/hooks/moduleFederation.ts' @('\bexposeModules\b')
-		runtimeBinding = Test-IdentityFile $root 'src/config/aura/federation.ts' @('@fxft/aura-web-kit/federation')
-		viteFederation = $false
-	}
-	foreach ($extension in @('ts', 'js', 'mts', 'mjs', 'cts', 'cjs')) {
-		if (Test-IdentityFile $root ('vite.config.' + $extension) @('@module-federation/vite', '\bfederation\s*\(')) { $identity.viteFederation = $true }
-	}
-	$matched = @($identity.Keys | Where-Object { $identity[$_] })
-	$missing = @($identity.Keys | Where-Object { -not $identity[$_] })
-	$identityType = if ($missing.Count -eq 0) { 'Integrated' } elseif ($matched.Count -eq 0) { 'NotAura' } else { 'IncompleteCandidate' }
-	$hasAuraEvidence = $identity.currentRemoteConfig -or $identity.exposeModules -or $identity.runtimeBinding
-	if ($identityType -ne 'Integrated' -and -not ($ReviewCandidate -and $hasAuraEvidence)) {
+	if ($identity.stackIssue) { throw "$($identity.stackIssue) 未开始盘点。" }
+	$identityType = $identity.projectType
+	$matched = $identity.matched
+	$missing = $identity.missing
+	if ($identityType -ne 'Integrated' -and -not ($ReviewCandidate -and $identity.hasAuraEvidence)) {
 		[pscustomobject]@{ action = 'Collect'; projectType = $identityType; matchedEvidence = $matched; missingEvidence = $missing; inventoryCreated = $false; status = '未确认当前 Aura 综合端，仅返回识别事实；未开始专项盘点。' }
 		return
 	}
