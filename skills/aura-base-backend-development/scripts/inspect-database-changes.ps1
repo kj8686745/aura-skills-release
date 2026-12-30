@@ -12,6 +12,7 @@ $utf8=[Text.UTF8Encoding]::new($false)
 $findings=[Collections.Generic.List[object]]::new()
 $unresolved=[Collections.Generic.List[object]]::new()
 $scanned=[Collections.Generic.List[object]]::new()
+$migrations=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 
 function In-Project([string]$Root,[string]$Relative){
   if([IO.Path]::IsPathRooted($Relative)){throw 'FilePath 必须使用项目相对路径'}
@@ -65,6 +66,12 @@ function Candidate($Path,$Line,$Id,$Code,$Message){
 }
 function Inspect-Sql([string]$Text,[string]$Path,[int]$Line,[bool]$Mapper,[bool]$Dynamic){
   $mask=Sql-Masks $Text;$code=$mask.code
+  if (!$Mapper -and $code -match '(?is)^\s*(?:(?:CREATE|DROP|ALTER|RENAME)\s+(?:(?:UNIQUE|TEMPORARY|TEMP|MATERIALIZED)\s+)*(?:TABLE|INDEX|SCHEMA|VIEW|DATABASE|SEQUENCE|TYPE)\b|TRUNCATE\b)'){
+    [void]$migrations.Add($Path)
+    if ($code -match '(?is)^\s*ALTER\s+TABLE\b.*?\bADD\s+(?:COLUMN\s+)?[^,;]*\bNOT\s+NULL\b' -and $code -notmatch '(?is)\bDEFAULT\b'){
+      Candidate $Path $Line 'AURA-BASE-DATA-014' 'required-column' '新增非空字段未见默认值，核对存量行回填、并存写入与失败恢复'
+    }
+  }
   if($Dialect -eq 'MySQL' -and $Text -match '/\*!'){$unresolved.Add(@{path=$Path;line=$Line;reason='MySQL版本条件执行注释需按服务器版本核对，不当作普通注释证明无风险'})}
   if($Mapper -and $mask.comments -match '\$\{[^}]+\}'){
     Candidate $Path $Line 'AURA-BASE-DATA-016' 'text-substitution' '存在 MyBatis 字符串替换；核对后端白名单，不自动认定输入可控或违规'
@@ -105,10 +112,12 @@ try{
     $rel=[IO.Path]::GetRelativePath($root,$p).Replace('\','/');$text=[IO.File]::ReadAllText($p);$ext=[IO.Path]::GetExtension($p).ToLowerInvariant()
     $scanned.Add(@{path=$rel;sha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($p))).ToLowerInvariant()})
     if($ext -eq '.sql'){
+      if ($rel -match '(?:^|/)(?:db/(?:migration|migrations|incremental|full)|migrations)/') { [void]$migrations.Add($rel) }
       $mask=Sql-Masks $text
       foreach($m in [regex]::Matches($mask.code,'[^;]+(?:;|$)')){
         if([string]::IsNullOrWhiteSpace($m.Value)){continue}
-        $line=1+([regex]::Matches($text.Substring(0,$m.Index),"`n")).Count
+        $start=$m.Index+[regex]::Match($m.Value,'\S').Index
+        $line=1+([regex]::Matches($text.Substring(0,$start),"`n")).Count
         Inspect-Sql ($text.Substring($m.Index,$m.Length)) $rel $line $false $false
       }
     }elseif($ext -eq '.xml'){
@@ -124,7 +133,22 @@ try{
       }
     }else{$unresolved.Add(@{path=$rel;reason='仅支持SQL与MyBatis XML；Java注解SQL、查询构造器和其他迁移格式需人工核对'})}
   }
-  $result=[ordered]@{schemaVersion=1;status=if($findings.Count -or $unresolved.Count){'review_required'}else{'no_deterministic_findings'};dialect=$Dialect;summary=@{files=$scanned.Count;candidates=$findings.Count;unresolved=$unresolved.Count};files=@($scanned.ToArray());findings=@($findings.ToArray());unresolved=@($unresolved.ToArray());limitations=@('只处理显式文件；不连接数据库、不执行SQL、不获取SDK或邻仓库。','候选不等于规范偏差；不判断索引最优、租户生效、实际分页、DDL锁范围和迁移可恢复性。','XML行号指SQL节点起始行；不展开include或动态分支，不构成完整SQL解析器；未命中不证明合规。')}
+  # Check only the submitted scope, grouped by service and exact Git branch path.
+  $branches=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+  foreach($file in $scanned) {
+    if ($file.path -notmatch '/releases/[^/]+/snapshot/' -and $file.path -cmatch '^(?<base>(?:.+/)?deploy/.+?/db)/(?<kind>full|incremental)/.+\.sql$') {
+      $base=$Matches.base
+      if (!$branches.ContainsKey($base)) { $branches[$base]=@{} }
+      $branches[$base][$Matches.kind]=$file.path
+    }
+  }
+  foreach ($pair in $branches.Values) {
+    if ($pair.Count -eq 1) {
+      $missing=if ($pair.full) {'incremental'} else {'full'}
+      Candidate (@($pair.Values)[0]) 1 'AURA-BASE-DATA-014' 'migration-pair' "本次范围缺少同分支 db/$missing 的 SQL，核对是否需要同步及实际迁移入口"
+    }
+  }
+  $result=[ordered]@{schemaVersion=1;status=if($findings.Count -or $unresolved.Count){'review_required'}else{'no_deterministic_findings'};dialect=$Dialect;migrations=@($migrations | Sort-Object);summary=@{files=$scanned.Count;candidates=$findings.Count;unresolved=$unresolved.Count};files=@($scanned.ToArray());findings=@($findings.ToArray());unresolved=@($unresolved.ToArray());limitations=@('只处理显式文件；不连接数据库、不执行SQL、不获取SDK或邻仓库。','候选不等于规范偏差；不判断索引最优、租户生效、实际分页、DDL锁范围和迁移可恢复性。','XML行号指SQL节点起始行；不展开include或动态分支，不构成完整SQL解析器；未命中不证明合规。')}
   if($outputFull){$null=[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($outputFull));[IO.File]::WriteAllText($outputFull,($result|ConvertTo-Json -Depth 8),$utf8)}
   if($Json -or -not $OutputPath){$result|ConvertTo-Json -Depth 8}else{"数据库变更候选：$($result.status)，文件=$($scanned.Count)，候选=$($findings.Count)，未解析=$($unresolved.Count)"}
   if($findings.Count -or $unresolved.Count){exit 2};exit 0

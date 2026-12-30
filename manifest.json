@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "generatedAt": 1797337790,
+  "generatedAt": 1798616985,
   "repository": "kj8686745/aura-skills-release",
   "schemaVersion": 1,
   "skills": [
@@ -31,7 +31,7 @@
       "visibility": "public"
     },
     {
-      "description": "初始化、开发或重构 AURA Java/Spring 后端项目与业务，按需接入数据库、鉴权、文件、实时通信、调度及网关能力；不用于独立技术设计文档、项目规范审查或框架能力包建设。",
+      "description": "处理 AURA 项目的 Java/Spring 后端研发以及已有代码的提交、提测、打包和镜像构建前检查。用户直接说修复越权、优化慢查询、分页、导出、缓存、改字段、提交一下或打个镜像时，结合实际目标仓库和调用链使用。覆盖 CRUD、Mapper、事务、鉴权、文件、调度与项目初始化。按业务方法验证框架和工具复用，联动版本检查。纯前端、独立设计、正式合规审查和能力包建设走对应技能。",
       "name": "aura-base-backend-development",
       "path": "skills/aura-base-backend-development/SKILL.md",
       "releaseState": "preview",
@@ -40,7 +40,7 @@
         "开发",
         "能力使用"
       ],
-      "version": "1.33.0",
+      "version": "2.0.0",
       "visibility": "public"
     },
     {
@@ -270,5 +270,5 @@
       "version": "2.0.6"
     }
   ],
-  "sourceCommit": "e6bea1fe841bb29ddf140cf5fefff1b4b4252123"
+  "sourceCommit": ""
 }

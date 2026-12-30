@@ -139,7 +139,9 @@ $files['README.md'] = @"
 - 版本：$ProjectVersion
 "@
 if ($IncludeProjectEntry) {
+    $guide = '本项目采用 AURA Java 后端研发规范。改动业务代码前，先从当前环境的研发能力目录找到适用的规范入口并核实同模块在用实现。按改动范围验证，纯注释修改只核对差异。'
     $files['__PROJECT__/README.md'] = "# 项目说明`n`n本项目包含后端模块 $ModulePath。构建：$(if ($BuildSystem -eq 'Maven') { 'mvn -f ' + $ModulePath + '/pom.xml -DskipTests package' } else { './gradlew build' })。`n"
+    $files['__PROJECT__/README.md'] += "`n## 日常研发`n`n$guide`n"
     $files['__PROJECT__/docs/README.md'] = "# 文档入口`n`n按模块归档详细设计、接口和交付文档；后端模块：$ModulePath。`n"
 }
 

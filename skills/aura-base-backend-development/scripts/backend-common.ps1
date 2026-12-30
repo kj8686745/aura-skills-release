@@ -1,11 +1,12 @@
 # Shared implementation for the two scoped backend tools; no external modules.
-function Get-BackendScope([string]$ProjectPath,[string[]]$ModulePath) {
+function Get-BackendScope([string]$ProjectPath,[string[]]$ModulePath,[string[]]$FilePath) {
   $root=(Resolve-Path -LiteralPath $ProjectPath -ErrorAction Stop).Path
   if(-not (Test-Path -LiteralPath $root -PathType Container)){throw '项目根必须是目录'}
   if(-not $ModulePath.Count){throw '至少指定一个模块范围'}
   $files=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
   $skipped=[Collections.Generic.List[string]]::new()
   $prefix=$root.TrimEnd([char[]]'\/')+[IO.Path]::DirectorySeparatorChar
+  $targets=@()
   foreach($module in $ModulePath){
     if([string]::IsNullOrWhiteSpace($module) -or [IO.Path]::IsPathRooted($module)){throw '模块必须是非空项目相对目录'}
     $target=[IO.Path]::GetFullPath((Join-Path $root $module))
@@ -17,6 +18,8 @@ function Get-BackendScope([string]$ProjectPath,[string[]]$ModulePath) {
       if((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw '模块包含重解析点，不沿链接读取'}
       $cursor=[IO.Path]::GetDirectoryName($cursor)
     }
+    $targets+=$target
+    if($FilePath.Count){continue}
     $pending=[Collections.Generic.Stack[string]]::new();$pending.Push($target)
     while($pending.Count){
       $dir=$pending.Pop()
@@ -29,6 +32,23 @@ function Get-BackendScope([string]$ProjectPath,[string[]]$ModulePath) {
         }else{$null=$files.Add($item.FullName)}
       }
     }
+  }
+  foreach($path in $FilePath){
+    if([string]::IsNullOrWhiteSpace($path) -or [IO.Path]::IsPathRooted($path)){throw '文件须为非空项目相对路径'}
+    $full=[IO.Path]::GetFullPath($path,$root)
+    $rel=[IO.Path]::GetRelativePath($root,$full).Replace('\','/')
+    if($rel -match '(^|/)(\.git|target|build|node_modules|\.idea|\.gradle|out)/'){throw "文件属于排除目录：$rel"}
+    $inside=$false
+    foreach($dir in $targets){
+      $part=[IO.Path]::GetRelativePath($dir,$full).Replace('\','/')
+      if($part -ne '..' -and !$part.StartsWith('../') -and ![IO.Path]::IsPathRooted($part)){$inside=$true;break}
+    }
+    if(!$inside -or !(Test-Path -LiteralPath $full -PathType Leaf)){throw "文件不存在或不在指定模块内：$path"}
+    for($cursor=$full;$cursor.Length -ge $root.Length;$cursor=[IO.Path]::GetDirectoryName($cursor)){
+      if((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw '不读取链接文件或目录'}
+      if($cursor -eq $root){break}
+    }
+    $null=$files.Add($full)
   }
   return @{root=$root;files=@($files | Sort-Object);skipped=@($skipped.ToArray());modules=$ModulePath}
 }
@@ -118,4 +138,14 @@ function Write-BackendResult($Result,[string]$OutputPath,[bool]$Json,[string]$Su
   $serialized=$Result | ConvertTo-Json -Depth 22
   if($OutputPath){[IO.File]::WriteAllText([IO.Path]::GetFullPath($OutputPath),$serialized,[Text.UTF8Encoding]::new($false))}
   if($Json){$serialized}else{$Summary}
+}
+function Get-TypeLineHashes([string]$File) {
+  # Only the hash of a potential historical type declaration is saved, never the source.
+  $lines=[IO.File]::ReadAllLines($File)
+  for ($i=0;$i -lt $lines.Count;$i++) {
+    if ($lines[$i] -cmatch '\b(var|record)\b') {
+      $bytes=[Text.Encoding]::UTF8.GetBytes($lines[$i])
+      [pscustomobject]@{line=$i+1;hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))}
+    }
+  }
 }
